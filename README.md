@@ -20,11 +20,16 @@ Stop waiting for each reply just to send the next prompt. Queue and repeat promp
 
 ## See ChatAutoRun in action
 
-**From manual prompting to automated workflows.**
+<table>
+<tr>
+<td width="240" valign="middle"><a href="https://www.youtube.com/watch?v=uFbHvf8xSAM"><img src="assets/chatautorun-demo-preview.svg" width="220" alt="Play the ChatAutoRun Chrome extension demo on YouTube"></a></td>
+<td valign="middle"><strong>See ChatAutoRun in action</strong><br>
+See how queue and repeat reduce manual follow-ups in ChatGPT Web.<br><br>
+<a href="https://www.youtube.com/watch?v=uFbHvf8xSAM">Watch the demo on YouTube</a></td>
+</tr>
+</table>
 
-[▶ Watch the demo on YouTube](https://www.youtube.com/watch?v=uFbHvf8xSAM)
-
-The demo showcases the extended Chrome edition, including the Queue and Repeat capabilities shared with OSS.
+The demo showcases the extended Chrome extension, including the Queue and Repeat capabilities shared with OSS.
 
 ## What can you automate?
 
@@ -81,9 +86,14 @@ See [Privacy](PRIVACY.md), [Security](SECURITY.md), [License](LICENSE) and [thir
 
 ## More advanced automation
 
-The free ChatAutoRun Chrome Web Store edition adds interval scheduling and automatic chat rollover for longer workflows, including overnight runs with your browser and computer active.
-
-[ChatAutoRun on the Chrome Web Store](https://chromewebstore.google.com/detail/chatautorun-v19-dev-previ/mdfnoonpnelemjfahmdoalpikfjdlgpc)
+<table>
+<tr>
+<td width="240" valign="middle"><a href="https://chromewebstore.google.com/detail/chatautorun-v19-dev-previ/mdfnoonpnelemjfahmdoalpikfjdlgpc"><img src="assets/chatautorun-extension-promo.png" width="220" alt="ChatAutoRun Chrome extension — Less prompting. More done."></a></td>
+<td valign="middle"><strong>ChatAutoRun Chrome Extension</strong><br>
+The free Chrome extension adds interval scheduling and automatic chat rollover for longer workflows, including overnight runs with your browser and computer active.<br><br>
+<a href="https://chromewebstore.google.com/detail/chatautorun-v19-dev-previ/mdfnoonpnelemjfahmdoalpikfjdlgpc">Get it on the Chrome Web Store</a></td>
+</tr>
+</table>
 
 ---
 
