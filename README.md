@@ -99,6 +99,6 @@ The free Chrome extension adds interval scheduling and automatic chat rollover f
 
 **Less prompting. More done.**
 
-Built by Aimino. Independent of OpenAI.
+Built by [Aimino](https://aimino.de/). Independent of OpenAI.
 
 Normal ChatGPT usage limits apply. OSS uses after-reply automation and keeps queued prompts in their original conversation. It does not include interval scheduling, automatic rollover, Goal/Boost, Dots, MCP or transcript export. Delivery is not guaranteed if the browser closes, the page changes or ChatGPT is unavailable. If delivery is uncertain, check the conversation before retrying. Follow the applicable [OpenAI terms](https://openai.com/policies/terms-of-use/) and usage rules.
