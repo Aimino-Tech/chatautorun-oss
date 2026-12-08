@@ -1,0 +1,125 @@
+"""Real installed MV3 extension against isolated native-composer fixture."""
+import pathlib,tempfile,ssl,http.server,subprocess,threading,os
+from playwright.sync_api import sync_playwright
+from browser_queue_e2e import HOST,PORT,Handler,launch,wait_v19_controller,assert_equal,assert_packaged_version,get_queue
+from browser_image_queue_e2e import wait_items,wait_clean
+from browser_queue_e2e import configure_fixture_mode
+def run():
+ with tempfile.TemporaryDirectory(prefix="v19-interactions-") as work:
+  w=pathlib.Path(work);cert=w/"cert.pem";key=w/"key.pem"
+  subprocess.run(["openssl","req","-x509","-newkey","rsa:2048","-nodes","-keyout",str(key),"-out",str(cert),"-days","1","-subj","/CN=chatgpt.com"],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+  server=http.server.ThreadingHTTPServer(("127.0.0.1",PORT),Handler)
+  tls=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);tls.load_cert_chain(cert,key);server.socket=tls.wrap_socket(server.socket,server_side=True)
+  threading.Thread(target=server.serve_forever,daemon=True).start()
+  try:
+   with sync_playwright() as p:
+    ctx=launch(p,str(w/"profile"))
+    try:
+     page=ctx.pages[0];page.on("pageerror",lambda e:print("PAGEERROR",e,flush=True));page.goto(HOST);wait_v19_controller(page);assert_packaged_version(ctx)
+     editor=page.locator("#prompt-textarea");root=page.locator("#tr-inline-composer-queue")
+     page.locator("#tr-native-capture").wait_for()
+     def items():return (get_queue(page) or {}).get("queues",{}).get(HOST,{}).get("items",[])
+     editor.fill("First plain");page.locator("#tr-native-capture").click();wait_items(page,1);wait_clean(page)
+     assert_equal(root.locator(".tr-v19-head-count").get_attribute("aria-expanded"),"true","Scheduled plain capture automatically expands queue")
+     assert_equal(root.locator(".tr-v19-row .tr-v19-preview").inner_text(),"First plain","exact captured draft visible")
+     assert_equal(page.locator("#tr-native-capture").is_disabled(),False,"Send later stays available after plain capture")
+     root.locator(".tr-v19-pause").click();page.wait_for_timeout(300)
+     root.locator(".tr-v19-head-count").click()
+     assert_equal(root.locator(".tr-v19-row").count(),0,"user can collapse after automatic reveal")
+     configure_fixture_mode(ctx,page,"boost")
+     editor.fill("Boost row");page.locator("#tr-native-capture").click();wait_items(page,2);wait_clean(page)
+     assert_equal(root.locator(".tr-v19-head-count").get_attribute("aria-expanded"),"true","Scheduled Boost capture automatically expands queue")
+     assert_equal(root.locator(".tr-v19-row").count(),2,"both queued rows visible after capture")
+     assert_equal(page.locator("#tr-native-capture").is_disabled(),False,"Send later stays available when empty")
+     root.locator(".tr-v19-head-count").click()
+     assert_equal(root.locator(".tr-v19-row").count(),0,"header count collapses queue")
+     root.locator(".tr-v19-expand").click()
+     boost=root.locator(".tr-v19-row").nth(1)
+     assert_equal(boost.locator(".tr-v19-preview").inner_text(),"Boost row","original prompt visible")
+     for selector in [".tr-v19-grip",".tr-v19-preview",".tr-v19-edit",".tr-v19-count",".tr-v19-remove",".tr-v19-up"]:
+      assert_equal(boost.locator(selector).is_enabled(),True,"Boost unlocked "+selector)
+     assert "Check last send" not in root.locator(".tr-inline-summary").inner_text()
+     boost.locator(".tr-v19-grip").drag_to(root.locator(".tr-v19-row").first,target_position={"x":10,"y":3})
+     page.wait_for_function("JSON.parse(sessionStorage.getItem('cgptLongChatLoader.nextPromptQueues.v2')).queues[location.origin+location.pathname].items[0].captureMeta?.originalPrompt==='Boost row'")
+     assert_equal(items()[0]["captureMeta"]["originalPrompt"],"Boost row","drag insertion")
+     root.locator(".tr-v19-row").first.locator(".tr-v19-count").fill("5");root.locator(".tr-v19-row").first.locator(".tr-v19-count").press("Enter")
+     page.wait_for_function("JSON.parse(sessionStorage.getItem('cgptLongChatLoader.nextPromptQueues.v2')).queues[location.origin+location.pathname].items[0].repeatRemaining===5")
+     editor.fill("Unrelated native draft");root.locator(".tr-v19-row").first.locator(".tr-v19-edit").click()
+     page.locator(".tr-v19-save").wait_for();assert_equal(editor.inner_text(),"Boost row","edit loads user text, not protocol")
+     assert_equal(page.locator(".tr-v19-edit-actions .tr-v19-edit-cancel").count(),1,"Cancel and Save share edit footer")
+     editor.fill("Edited Boost row");page.locator(".tr-v19-save").click()
+     page.wait_for_function("!document.querySelector('.tr-v19-save')")
+     assert_equal(editor.inner_text(),"Unrelated native draft","restore unrelated draft")
+     assert_equal(items()[0]["captureMeta"]["originalPrompt"],"Edited Boost row","edited original persisted")
+     assert_equal(items()[0]["repeatRemaining"],5,"repeat preserved")
+     assert_equal(items()[0]["prompt"].count("Please address the following request:"),1,"exactly one Boost wrapper")
+     # Restore/reload and verify the authoritative worker retained the edit and order.
+     page.reload();page.locator("#tr-native-capture").wait_for();wait_items(page,2)
+     assert_equal(items()[0]["captureMeta"]["originalPrompt"],"Edited Boost row","reload retains edited Boost row")
+     # Test a native recording row with real click events and delayed native transcript.
+     page.evaluate("""()=>{const form=document.querySelector('#native-form'),editor=document.querySelector('#prompt-textarea');editor.textContent='';editor.style.display='none';const r=document.createElement('div');r.id='test-recording';for(const [label,id] of [['Cancel dictation','rec-cancel'],['Finish dictation','rec-finish']]){const b=document.createElement('button');b.type='button';b.id=id;b.setAttribute('aria-label',label);b.textContent=label;r.append(b)}form.append(r);r.querySelector('#rec-cancel').onclick=()=>{r.remove();editor.style.display=''};r.querySelector('#rec-finish').onclick=()=>{r.remove();editor.style.display='';setTimeout(()=>{editor.textContent='Native transcribed voice text';editor.dispatchEvent(new Event('input',{bubbles:true}))},300)}}""")
+     voice=page.locator("#tr-dictation-later");voice.wait_for(timeout=12000)
+     assert_equal(voice.evaluate("b=>b.previousElementSibling.id"),"rec-finish","voice queue immediately after native Finish")
+     assert_equal(page.locator("#tr-mode-boost").is_visible(),False,"Boost hidden while recording")
+     voice.click();wait_items(page,3);wait_clean(page)
+     assert_equal(items()[2]["captureMeta"]["originalPrompt"],"Native transcribed voice text","transcript captured through native finish")
+     assert_equal(page.evaluate("window.sentMessages"),[],"voice capture never sends immediately")
+     # A real pointer Steer click on an unsent Boost row must stop the current
+     # native generation only once, then dispatch through strict receipt handling.
+     assert_equal(root.locator(".tr-v19-head-count").get_attribute("aria-expanded"),"true","dictation capture automatically expands queue")
+     # A native composer Stop is the authoritative current-generation signal;
+     # the fixture's old transcript Stop is otherwise treated as stale.
+     page.evaluate("""()=>{const stop=document.querySelector('#stop');if(!stop)throw Error('missing fixture Stop');document.querySelector('#native-form').append(stop)}""")
+     root.locator(".tr-v19-pause").click()
+     page.wait_for_function("document.querySelector('.tr-v19-send')?.textContent==='Steer'")
+     root.locator(".tr-v19-row").first.locator(".tr-v19-send").click()
+     page.wait_for_function("window.nativeStopCount===1",timeout=12000)
+     page.wait_for_function("window.sentMessages.length===1",timeout=35000)
+     assert "Edited Boost row" in page.evaluate("window.sentMessages[0]")
+     assert_equal(page.evaluate("window.nativeStopCount"),1,"Boost Steer stops native generation once")
+     # Reproduce user's exact failure: Save commits, native delete is refused,
+     # user manually clears the composer. Queue must self-recover, no retry send.
+     repair=ctx.new_page();repair.goto(HOST.rsplit('/',1)[0]+"/edit-recovery");wait_v19_controller(repair)
+     repair.locator("#tr-native-capture").wait_for()
+     re=repair.locator("#prompt-textarea");rq=repair.locator("#tr-inline-composer-queue")
+     re.fill("/queue Original queued text");re.press("Enter");wait_items(repair,1);wait_clean(repair)
+     rq.locator(".tr-v19-pause").click()
+     rq.locator(".tr-v19-head-count").click()
+     rq.locator(".tr-v19-edit").click();repair.locator(".tr-v19-save").wait_for()
+     re.fill("Saved edited text")
+     # Fault only the native editing command in the real extension isolated world.
+     repair.bring_to_front()
+     ctx.service_workers[0].evaluate("""async()=>{const tab=(await chrome.tabs.query({active:true,currentWindow:true}))[0];await chrome.scripting.executeScript({target:{tabId:tab.id},func:()=>{const exec=document.execCommand.bind(document);document.execCommand=(cmd,...args)=>cmd==='delete'?false:exec(cmd,...args);}})}""")
+     repair.locator(".tr-v19-save").click()
+     repair.wait_for_function("JSON.parse(sessionStorage.getItem('cgptLongChatLoader.nextPromptQueues.v2')).queues[location.origin+location.pathname].items[0].prompt==='Saved edited text'")
+     repair.wait_for_timeout(1000)
+     re.fill("")
+     repair.wait_for_function("!sessionStorage.getItem('cgptLongChatLoader.v19NativeEdit.v1')",timeout=8000)
+     assert_equal(rq.locator(".tr-v19-edit").is_enabled(),True,"manual clear after committed save releases edit lock")
+     assert_equal(rq.locator(".tr-v19-pause").is_enabled(),True,"queue pause control recovered")
+     assert_equal(rq.locator(".tr-v19-pause").get_attribute("aria-pressed"),"true","original paused preference preserved")
+     repair.reload();repair.locator("#tr-native-capture").wait_for();wait_items(repair,1)
+     assert_equal(repair.locator("#tr-inline-composer-queue .tr-v19-pause").is_enabled(),True,"lock remains released after reload")
+     assert_equal(repair.locator("#tr-inline-composer-queue .tr-v19-head-text").inner_text(),"Saved edited text","saved message survives reload")
+     assert_equal(repair.evaluate("window.sentMessages"),[],"edit recovery never sends")
+     assert_equal(re.text_content(),"","composer has no user text after save recovery (native BR placeholder permitted)")
+     # New independent conversation: hold automatic dispatch while editing repeat count.
+     fresh=ctx.new_page();fresh.goto(HOST.rsplit('/',1)[0]+"/repeat-focus");wait_v19_controller(fresh)
+     fresh.locator("#tr-native-capture").wait_for()
+     # Boost is conversation-scoped; explicitly turn off if inherited.
+     assert_equal(fresh.locator("#tr-mode-boost").get_attribute("aria-pressed"),"false","unrelated conversation does not inherit Boost")
+     fresh.locator("#prompt-textarea").fill("/queue Repeat focus protection");fresh.locator("#prompt-textarea").press("Enter")
+     wait_items(fresh,1);wait_clean(fresh)
+     fresh.locator(".tr-v19-head-count").click()
+     field=fresh.locator(".tr-v19-count");field.fill("4")
+     fresh.evaluate("finishGeneration()")
+     fresh.wait_for_timeout(5500)
+     assert_equal(fresh.evaluate("window.sentMessages"),[],"reply completion cannot dispatch while repeat count focused")
+     assert_equal(field.input_value(),"4","uncommitted count survives reply state change")
+     field.press("Enter")
+     fresh.wait_for_function("window.sentMessages.length===1",timeout=30000)
+     assert_equal(fresh.evaluate("window.sentMessages"),["Repeat focus protection"],"Enter commits and releases local scheduling hold")
+     print("BOOST_INTERACTION_AND_DICTATION_FIXTURE_PASS",flush=True)
+    finally:ctx.close()
+  finally:server.shutdown();server.server_close()
+if __name__=="__main__":run()

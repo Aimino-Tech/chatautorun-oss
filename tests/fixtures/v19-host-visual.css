@@ -1,0 +1,14 @@
+/* Test-only simulated host styling: reference-size native composer column.
+   This CSS is deliberately NOT a product asset or a live ChatGPT screenshot. */
+html{color-scheme:light}
+body{margin:0 auto;width:min(510px,calc(100% - 32px));font:13px/1.5 system-ui,sans-serif;color:#202020;background:#fff;padding:22px 0}
+#conversation{margin:0 0 16px}
+#conversation article{margin:0 0 8px;color:#777;font-size:12px}
+#stop,#generation,nav{font:11px system-ui}
+#native-form{border:1px solid #e0e0e0;border-radius:22px;padding:12px;min-height:84px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#prompt-textarea{flex:1 1 100%;min-height:28px;outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
+#prompt-textarea:is(:empty,:has(>br:only-child))::before{content:"Ask anything";color:#888;pointer-events:none}
+#send-button{margin-left:auto;border:0;border-radius:18px;background:#222;color:white;font:12px system-ui;padding:7px 12px}
+#native-form[data-tr-v19-editing=true]{padding:4px 8px 7px;gap:2px}
+#native-form[data-tr-v19-editing=true] #prompt-textarea{padding:0 7px}
+.tr-v19-edit-header,.tr-v19-edit-actions{flex:1 1 100%}

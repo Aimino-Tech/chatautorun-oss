@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Queue E2E test – isolated mock</title></head>
+<body>
+<main id="conversation" data-scroll-root>
+  <article data-testid="conversation-turn-u0" data-message-author-role="user">
+    <div data-message-author-role="user">Ursprünglicher Auftrag</div>
+  </article>
+  <article data-testid="conversation-turn-a0" data-message-author-role="assistant">
+    <div data-message-author-role="assistant" id="assistant-output">Ich arbeite noch daran...</div>
+  </article>
+  <div id="generation" aria-busy="true">Thinking</div>
+  <button type="button" id="stop" data-testid="stop-button" aria-label="Stop generating">Stop generating</button>
+</main>
+<nav>
+ <button type="button" id="native-new-chat"><span class="text-fade-truncate">Neuer Chat</span></button>
+ <button type="button" id="reasoning-model" data-composer-navigation-target="reasoning"
+   data-selected-reasoning-effort="high" aria-label="ChatGPT-Modell auswählen"
+   aria-haspopup="menu">Hoch</button>
+ <div role="menu" id="effort-menu" hidden>
+  <button type="button" role="menuitemradio" data-effort="instant">Instant</button>
+  <button type="button" role="menuitemradio" data-effort="medium">Medium</button>
+  <button type="button" role="menuitemradio" data-effort="high">Hoch</button>
+ </div>
+</nav>
+<form id="native-form">
+  <div id="prompt-textarea" contenteditable="true" role="textbox" aria-label="Ask anything"></div>
+  <button id="send-button" data-testid="send-button" aria-label="Send prompt" type="submit">Send</button>
+</form>
+<script>
+window.testEvents=[];
+window.__newChatClicks=0;
+window.__effortChanges=[];
+window.__modelProbeReceived=false;
+window.__simulateMaxStillBlocked=true;
+window.__newChatGenerated=false;
+window.__chatSerial=Number(sessionStorage.getItem('__fixtureHandoffNextSerial')||42);
+window.__newChatGeneratedDelayMs=0;
+window.__newChatActionClicks=0;
+window.__newChatSidebarClicks=0;
+window.__newChatDelayMs=0;
+window.__newChatHydrationDelayMs=0;
+window.__newChatStuckHydration=false;
+window.__newChatDualSurface=false;
+// Simulate ChatGPT's SPA changing the route while keeping source React DOM
+// mounted forever. A browser reload of the blank '/' destination repairs it.
+if(location.pathname==='/' && sessionStorage.getItem('__fixtureFreshRootAfterReload')==='1') {
+ sessionStorage.removeItem('__fixtureFreshRootAfterReload');
+ document.getElementById('conversation').replaceChildren();
+ document.getElementById('generation')?.remove();
+ document.getElementById('stop')?.remove();
+ window.testEvents.push('root-reloaded-clean');
+ window.__newChatClicks=1;
+ window.__newChatActionClicks=1;
+}
+
+window.__newChatIgnoreNavigation=false;
+window.__nativeProviderDraft=sessionStorage.getItem('__fixtureNativeProviderDraft')||'';
+window.__ignoreNativeSend=false;
+window.__nativeSubmitAttempts=0;
+window.__navigationTimes={};
+// A real ChatGPT server restores the confirmed user turn after a document
+// reload. The isolated test fixture must model that behavior, too; otherwise
+// a correct reload would falsely appear to have lost the conversation.
+if(location.pathname.startsWith('/c/generated-handoff-')) {
+ const accepted=sessionStorage.getItem('__fixtureAcceptedHandoffIntro');
+ if(accepted) {
+   const root=document.getElementById('conversation');
+   root.replaceChildren();
+   const turn=document.createElement('article');
+   turn.dataset.testid='conversation-turn-restored-handoff-user';
+   turn.dataset.messageAuthorRole='user';
+   const text=document.createElement('div');
+   text.dataset.messageAuthorRole='user';text.textContent=accepted;
+   turn.appendChild(text);root.appendChild(turn);
+   window.sentMessages=[accepted];
+   window.__nativeSubmitAttempts=Number(sessionStorage.getItem('__fixtureHandoffSubmitCount')||1);
+   window.__newChatClicks=Number(sessionStorage.getItem('__fixtureHandoffNewChatClicks')||1);
+   window.__newChatActionClicks=Number(sessionStorage.getItem('__fixtureHandoffActionClicks')||1);
+   try {window.__navigationTimes=JSON.parse(sessionStorage.getItem('__fixtureHandoffNavigationTimes')||'{}');}catch{}
+ }
+}
+const picker=document.getElementById('reasoning-model');
+const effortMenu=document.getElementById('effort-menu');
+picker.addEventListener('click',()=>{
+ effortMenu.hidden=!effortMenu.hidden;
+ window.testEvents.push('effort-menu-open');
+});
+for(const item of effortMenu.querySelectorAll('[data-effort]')){
+ item.addEventListener('click',()=>{
+   const effort=item.dataset.effort;
+   window.__effortChanges.push(effort);
+   picker.setAttribute('data-selected-reasoning-effort',effort);
+   picker.textContent={high:'Hoch',medium:'Medium',instant:'Instant'}[effort];
+   window.testEvents.push('effort-'+effort);
+   effortMenu.hidden=true;
+ });
+}
+function beginNewChat(source){
+ window.__newChatClicks++;
+ if(source==='terminal-action') window.__newChatActionClicks++;
+ else window.__newChatSidebarClicks++;
+ window.testEvents.push('new-chat-click-'+source);
+ window.__navigationTimes.clicked=Date.now();
+ if(window.__newChatIgnoreNavigation) return;
+ const navigate=()=>{
+   window.history.pushState({},'','/');
+   window.testEvents.push('new-route-visible');
+   window.__navigationTimes.urlChanged=Date.now();
+   const hydrate=()=>{
+     if(window.__newChatDualSurface) {
+       const old=document.getElementById('conversation');
+       old.id='old-conversation';
+       old.style.cssText='position:fixed;left:-3000px;top:0;width:700px;height:600px';
+       const alert=document.getElementById('max-length-status');
+       if(alert)old.appendChild(alert);
+       const previous=document.createElement('div');
+       previous.className='ProseMirror';previous.contentEditable='true';
+       previous.setAttribute('data-composer-markdown','');
+       previous.textContent='Old source draft';
+       old.appendChild(previous);
+       const next=document.createElement('main');next.id='conversation';
+       next.style.cssText='position:relative;width:650px;min-height:280px;padding:20px;';
+       document.body.appendChild(next);
+       const form=document.getElementById('native-form');
+       next.appendChild(form);
+       const editor=document.getElementById('prompt-textarea');
+       editor.style.cssText='display:block;width:480px;min-height:65px;border:1px solid black';
+       editor.textContent=window.__nativeProviderDraft;
+       window.testEvents.push('dual-surface-hydrated');
+       return;
+     }
+     if(window.__newChatStuckHydration) {
+       sessionStorage.setItem('__fixtureFreshRootAfterReload','1');
+       window.testEvents.push('new-chat-hydration-stuck');
+       return;
+     }
+     document.querySelector('#recovery-error')?.remove();
+     document.querySelector('#max-length-status')?.remove();
+     document.getElementById('generation')?.remove();
+     document.getElementById('stop')?.remove();
+     document.getElementById('conversation').replaceChildren();
+     document.getElementById('prompt-textarea').textContent=window.__nativeProviderDraft;
+     window.__newChatGenerated=false;
+     window.testEvents.push('new-chat-hydrated');
+     window.__navigationTimes.hydrated=Date.now();
+   };
+   const hydration=Math.max(0,Number(window.__newChatHydrationDelayMs)||0);
+   if(hydration) window.setTimeout(hydrate,hydration);
+   else hydrate();
+ };
+ const delay=Math.max(0,Number(window.__newChatDelayMs)||0);
+ if(delay) window.setTimeout(navigate,delay);
+ else navigate();
+}
+document.getElementById('native-new-chat').addEventListener('click',()=>beginNewChat('sidebar'));
+window.showRecoveryNotice=()=>{
+ const box=document.createElement('div');
+ box.id='recovery-error';box.setAttribute('role','status');
+ const span=document.createElement('span');
+ span.className='text-chatgpt-recovery';
+ span.textContent='Verbindung unterbrochen. Warten auf die vollständige Antwort.';
+ box.appendChild(span);
+ document.querySelector('#conversation').appendChild(box);
+};
+window.showMaxLengthNotice=()=>{
+ const box=document.createElement('div');
+ box.id='max-length-status';
+ box.className='flex h-full w-full gap-3 items-start';
+ const message=document.createElement('div');
+ message.className='min-w-0 flex-1';
+ message.textContent='Du hast die maximale Länge für dieses Gespräch erreicht. Du kannst aber einen neuen Chat starten, um das Gespräch fortzusetzen.';
+ const actions=document.createElement('div');
+ actions.className='flex gap-2 shrink-0 mt-2';
+ const button=document.createElement('button');
+ button.type='button';
+ button.id='terminal-new-chat-action';
+ button.textContent='Neuen Chat starten';
+ button.addEventListener('click',()=>beginNewChat('terminal-action'));
+ actions.appendChild(button);
+ box.append(message,actions);
+ // Intentionally no role=status/alert, matching the reported live HTML.
+ document.body.appendChild(box);
+};
+window.showLegacyMaxLengthNotice=()=>{
+ const box=document.createElement('div');
+ box.id='max-length-status';box.setAttribute('role','status');
+ box.textContent='Du hast die maximale Länge des Chats erreicht.';
+ document.querySelector('#conversation').appendChild(box);
+};
+
+window.sentMessages=window.sentMessages||[];
+window.nativeStopCount=0;
+function finishGeneration() {
+ document.getElementById('generation')?.remove();
+ document.getElementById('stop')?.remove();
+ document.getElementById('assistant-output').textContent='Auftrag fertiggestellt.';
+ window.testEvents.push('finished');
+}
+document.getElementById('stop')?.addEventListener('click',()=> {
+ window.nativeStopCount++;
+ window.testEvents.push('stop');
+ finishGeneration();
+});
+document.getElementById('native-form').addEventListener('submit',(event)=>{
+ event.preventDefault();
+ window.__nativeSubmitAttempts++;
+ window.__navigationTimes.introAttempt=Date.now();
+ if(window.__ignoreNativeSend)return;
+ const editor=document.querySelector('[data-composer-markdown][contenteditable=true]')||document.getElementById('prompt-textarea');
+ // A real contenteditable/ProseMirror submission serializes block/BR
+ // boundaries. Opt in for tests of exact multiline native dispatch.
+ const msg=(window.__fixtureSerializeRenderedText?editor.innerText:editor.textContent).trim();
+ if(!msg)return;
+ window.testEvents.push('sent');
+ window.sentMessages.push(msg);
+ if(msg.startsWith('Bitte hier weitermachen.') || msg.startsWith('Please continue the work from the previous ChatGPT conversation.') || msg.startsWith('ChatGPT-generated continuation summary:')) {
+   sessionStorage.setItem('__fixtureAcceptedHandoffIntro',msg);
+   sessionStorage.setItem('__fixtureHandoffSubmitCount',String(window.__nativeSubmitAttempts));
+   sessionStorage.setItem('__fixtureHandoffNewChatClicks',String(window.__newChatClicks));
+   sessionStorage.setItem('__fixtureHandoffActionClicks',String(window.__newChatActionClicks));
+   sessionStorage.setItem('__fixtureHandoffNavigationTimes',JSON.stringify(window.__navigationTimes));
+ }
+ if(msg.includes('Bitte weitermachen und die offenen Aufgaben')
+   || msg.includes('Please continue the outstanding work from this conversation')){
+   window.__modelProbeReceived=true;
+   if(!window.__simulateMaxStillBlocked){
+     document.querySelector('#max-length-status')?.remove();
+     window.setTimeout(()=>{
+       const assistant=document.createElement('article');
+       assistant.dataset.testid='conversation-turn-probe-a';
+       assistant.dataset.messageAuthorRole='assistant';
+       assistant.textContent='Ich kann hier weitermachen.';
+       document.querySelector('#conversation').appendChild(assistant);
+     },180);
+   }
+ }
+ if(location.pathname==='/' && !window.__newChatGenerated){
+   window.__newChatGenerated=true;
+   const assign=()=>{
+     window.history.pushState({},'','/c/generated-handoff-'+window.__chatSerial++);
+     sessionStorage.setItem('__fixtureHandoffNextSerial',String(window.__chatSerial));
+     window.testEvents.push('new-route-created');
+     window.__navigationTimes.assigned=Date.now();
+   };
+   const delay=Math.max(0,Number(window.__newChatGeneratedDelayMs)||0);
+   if(delay)window.setTimeout(assign,delay);
+   else assign();
+ }
+
+ const turn=document.createElement('article');
+ turn.setAttribute('data-testid','conversation-turn-u'+window.sentMessages.length);
+ turn.setAttribute('data-message-author-role','user');
+ const body=document.createElement('div');
+ body.setAttribute('data-message-author-role','user');
+ body.textContent=msg;turn.appendChild(body);
+ document.getElementById('conversation').appendChild(turn);
+ editor.textContent='';
+});
+</script>
+</body></html>

@@ -1,0 +1,117 @@
+<!doctype html><html lang="de" data-theme="light" data-theme-account-id="synthetic-account" data-theme-user-id="synthetic-user"><meta charset="utf-8"><title>Dots digital twin — synthetic</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui;color:#222}.messaging-root{display:flex;flex-direction:column;height:100vh;max-width:740px;margin:auto;padding:16px;gap:12px}.message-list{min-height:180px}.message-row{margin:8px 0}.message-row.self{text-align:right}.message-body{display:inline-block;background:#eee;border-radius:16px;padding:12px;white-space:pre-wrap}.self .message-body{background:#10a2e8;color:white}.conversation-footer{margin-top:auto}[data-composer-body]{background:white;border:1px solid #ddd;border-radius:28px;padding:8px}.composer-controls{display:flex;gap:10px;align-items:center}[data-composer-markdown]{flex:1;min-width:80px;min-height:30px;white-space:pre-wrap;outline:none}[data-composer-markdown] p{margin:0}[data-composer-trailing-controls]{display:flex;gap:8px;align-items:center}button{cursor:pointer;border:none;background:#eee;border-radius:50%;min-width:30px;height:36px}button:has(svg.icon-primary-action){background:#10a2e8;color:white}button:disabled{opacity:.5}.typing-indicator[data-visible=false],.working-indicator[data-visible=false],.typing-bubble[data-visible=false]{visibility:hidden}.typing-dots{display:inline-flex;gap:5px}.typing-dots span{width:5px;height:5px;border-radius:100%;background:#999}
+</style><main><div class="messaging-root"><header><button type="button" id="fixture-dot-menu" aria-haspopup="dialog" aria-controls="fixture-tracking-popup" aria-expanded="false">Bobby</button></header><div data-role="messages-scroll"><div class="message-list"><article class="message-row self" data-message-id="old-user"><div class="message-body" data-message-id="old-user">Prior synthetic prompt</div></article><article class="message-row grouped-next" data-message-id="old-dot" data-dot-message="true"><div class="message-body" data-message-id="old-dot">Prior synthetic reply</div></article><div class="typing-indicator" data-visible="false" data-activity-inline="true" role="status" aria-hidden="false" aria-live="polite" aria-atomic="true"><div class="working-indicator" data-visible="false"><div class="typing-bubble" data-inline="true" data-active="false" data-visible="false" aria-hidden="true"><span class="typing-dots"><span></span><span></span><span></span></span></div></div></div></div></div><div class="conversation-footer"><div data-role="composer"><input data-role="file-input" type="file" hidden multiple><div data-composer-layout="single-line"><div data-composer-body=""><div data-composer-attachments=""></div><div class="composer-controls" data-composer-footer-responsive=""><div data-composer-leading-controls="true"><button type="button" aria-label="Dateien und mehr hinzufügen">+</button></div><div role="textbox" contenteditable="true" class="ProseMirror" data-composer-markdown="" aria-label="Nachricht" aria-multiline="true"><p><br class="ProseMirror-trailingBreak"></p></div><div data-composer-trailing-controls="true"><button type="button" data-dictation-button="idle" aria-busy="false" aria-label="Diktieren">Mic</button><button type="button" aria-label="Senden" aria-disabled="true" disabled><svg class="icon-primary-action" aria-hidden="true" width="20" height="20"><path d="M10 17V3M4 9l6-6 6 6" stroke="currentColor" fill="none"/><use href="#codex-icon-arrow-up-lg-light-20"></use></svg></button></div></div></div></div></div></div></div></main>
+<script>
+window.fixtureLanguage="de";window.setLocale=(lang,label)=>{window.fixtureLanguage=lang;document.documentElement.lang=lang;send.setAttribute("aria-label",label);};
+window.fixtureTasks=[];window.fixtureTrackingLabel="Wird verfolgt";
+window.renderTrackingPopup=()=>{const t=document.querySelector("#fixture-dot-menu");let p=document.querySelector("#fixture-tracking-popup");if(t.getAttribute("aria-expanded")!=="true"){p?.remove();return;}if(!p){p=document.createElement("section");p.id="fixture-tracking-popup";p.setAttribute("role","dialog");p.style.cssText="position:absolute;top:48px;left:20px;max-width:320px;background:white;border:1px solid #ccc;padding:12px;z-index:10";document.body.append(p);}p.replaceChildren();const h=document.createElement("h3");h.textContent=window.fixtureTrackingLabel;p.append(h);const ul=document.createElement("ul");for(const task of window.fixtureTasks){const li=document.createElement("li");li.setAttribute("aria-busy",String(task.busy));li.textContent=task.title+" — "+task.label;ul.append(li);}p.append(ul);};
+document.querySelector("#fixture-dot-menu").onclick=()=>{const t=document.querySelector("#fixture-dot-menu");t.setAttribute("aria-expanded",String(t.getAttribute("aria-expanded")!=="true"));window.renderTrackingPopup();};
+window.fixtureSends=[];window.fixtureFiles=[];window.sentFileBytes=[];window.receiptMode="normal";window.seq=0;
+let list=document.querySelector(".message-list"),editor=document.querySelector("[data-composer-markdown]"),send=document.querySelector('button:has(svg.icon-primary-action)');
+let threadNamespace=location.search.includes("opaque=1")?"a".repeat(32):location.pathname.split("~").at(-1);
+let rowSeq=0;
+function messageId(namespace=threadNamespace){return namespace+"~"+namespace+"~CalpicoMessage~Sentinel_"+(++rowSeq).toString(16).padStart(32,"0");}
+function bindInitialRows(){for(const r of list.querySelectorAll("article.message-row")){const id=messageId();r.dataset.messageId=id;r.querySelector(".message-body").dataset.messageId=id;}}
+if(location.search.includes("empty=1"))list.querySelectorAll("article.message-row").forEach(row=>row.remove());
+bindInitialRows();
+window.modernBody=location.search.includes("modern=1");
+function modernRow(row){
+ if(!window.modernBody)return row;
+ const body=row.querySelector(".message-body"),id=row.dataset.messageId;
+ const surface=document.createElement("div");surface.className="message-surface message-bubble-surface";
+ const bubble=document.createElement("div");bubble.className="message-bubble";
+ const t=document.createElement("div");t.className="message-text";t.dataset.contentSearchUnitKey=id+":message";
+ while(body.firstChild)t.append(body.firstChild);
+ bubble.append(t);surface.append(bubble);body.append(surface);
+ const actions=document.createElement("div");actions.className="message-inline-actions";actions.setAttribute("aria-label","Message actions");actions.innerHTML='<button type="button" aria-label="Reply">Reply</button>';body.append(actions);
+ const ts=document.createElement("time");ts.dataset.messageTimestamp="";ts.dateTime=new Date().toISOString();row.append(ts);
+ return row;
+}
+if(window.modernBody)list.querySelectorAll("article.message-row").forEach(modernRow);
+// Native reaction selectors from saved 2edbb58a70f3.css. The precise
+// provider reaction actor contract is not available in the HTML snapshot.
+window.reactTo=(label,emoji="👍",own=false)=>{
+ const row=[...list.querySelectorAll("article.message-row")].find(r=>r.dataset.fixtureLabel===label);
+ const surface=row.querySelector(".message-bubble-surface");
+ surface.querySelector(".message-reactions")?.remove();
+ const reactions=document.createElement("div");reactions.className="message-reactions";reactions.dataset.orbit="";
+ const badge=document.createElement("button");badge.type="button";badge.className="message-reaction";badge.setAttribute("aria-pressed",String(own));
+ const glyph=document.createElement("span");glyph.className="message-reaction-glyph";glyph.textContent=emoji;
+ badge.append(glyph);reactions.append(badge);surface.append(reactions);
+};
+
+
+// Saved Dots layout: outer messaging root owns both the nested thread
+// and composer. A separate ChatGPT composer is present in the document.
+if(location.search.includes('nested=1')){
+ const scroll=list.parentElement,inner=document.createElement('div');
+ inner.className='messaging-root messaging-embedded';inner.style.cssText='height:auto;min-height:180px;padding:0';
+ scroll.replaceWith(inner);inner.append(scroll);
+ const ask=document.createElement('form');ask.id='independent-ask';
+ ask.innerHTML='<div class="messaging-root" style="height:auto"><div data-composer-body><div data-composer-attachments></div><div role="textbox" contenteditable="true" data-composer-markdown aria-label="Ask ChatGPT">Independent draft</div><div data-composer-trailing-controls><button type="button" aria-label="Send">Send</button></div></div></div>';
+ document.body.append(ask);window.askSends=0;ask.querySelector('button').onclick=()=>window.askSends++;
+ // Native wrapper hierarchy and English labels from the supplied saved page.
+ if(location.search.includes("opaque=1")){
+   editor.setAttribute("aria-label","Message");send.setAttribute("aria-label","Send");
+   const wrap=document.createElement("div");wrap.className="flex items-center ms-2";send.replaceWith(wrap);wrap.append(send);
+   const sidebar=document.createElement("nav");sidebar.id="fixture-sidebar";sidebar.style.cssText="position:fixed;top:0;left:0;z-index:100";
+   document.body.append(sidebar);
+   window.addDotNav=(url,namespace)=>{
+     const b=document.createElement("button");b.dataset.sidebarDestination="builtin:orbit:"+new URL(url).pathname.split("/").at(-1);
+     b.dataset.initialHomeAction="destination:"+b.dataset.sidebarDestination;b.textContent="Open Dot";
+     b.onclick=()=>{sidebar.querySelectorAll("[aria-current]").forEach(n=>n.removeAttribute("aria-current"));b.setAttribute("aria-current","page");history.pushState({}, "",url);window.pendingNamespace=namespace;};
+     sidebar.append(b);return b;
+   };
+   const selected=window.addDotNav(location.href,threadNamespace);selected.setAttribute("aria-current","page");
+ }
+
+}
+
+function refresh(){send.disabled=!editor.innerText.trim()&&!window.fixtureFiles.length;send.setAttribute("aria-disabled",String(send.disabled))}
+editor.addEventListener("input",refresh);
+window.activity=(working,typing)=>{const a=list.querySelector(".typing-indicator"),b=list.querySelector(".working-indicator"),c=list.querySelector(".typing-bubble");a.dataset.visible=String(working||typing);b.dataset.visible=String(working);c.dataset.visible=String(typing);c.dataset.active=String(typing);c.setAttribute("aria-hidden",String(!typing));};
+window.addTurn=(user,text,label,namespace=threadNamespace)=>{let id=messageId(namespace);let r=document.createElement("article");r.dataset.fixtureLabel=label;r.className="message-row"+(user?" self":" grouped-next");r.dataset.messageId=id;if(!user)r.dataset.dotMessage="true";let b=document.createElement("div");b.className="message-body";b.dataset.messageId=id;b.textContent=text;r.append(b);list.insertBefore(r,list.querySelector(".typing-indicator"));return modernRow(r);};
+let strip=document.querySelector('[data-composer-attachments]'),picker=document.querySelector('[data-role="file-input"]'),mic=document.querySelector('[data-dictation-button]');
+function bindPicker(){picker.addEventListener('change',()=>{
+ for(const file of picker.files){
+  window.fixtureFiles.push(file);
+  const card=document.createElement('div'),b=document.createElement('button');
+  card.textContent=file.name;b.type='button';if(window.fixtureLanguage==='ja'){b.dataset.action='remove-attachment';b.dataset.fileName=file.name;}b.setAttribute('aria-label',window.fixtureLanguage==='ja'?'削除 '+file.name:'Remove '+file.name);b.textContent='×';card.append(b);strip.append(card);
+  b.addEventListener('click',()=>{window.fixtureFiles=window.fixtureFiles.filter(f=>f!==file);card.remove();refresh();});
+ }
+ picker.value='';refresh();
+});}bindPicker();
+window.sendNative=()=>{if(send.disabled)return;let text=editor.innerText;const files=[...window.fixtureFiles];window.fixtureSends.push(text);
+ Promise.all(files.map(async f=>({name:f.name,bytes:Array.from(new Uint8Array(await f.arrayBuffer()))}))).then(x=>window.sentFileBytes.push(x));
+ window.fixtureFiles=[];strip.replaceChildren();editor.innerHTML="<p><br></p>";refresh();
+ if(window.receiptMode==="normal"){
+  const row=window.addTurn(true,text,"fresh-"+(++window.seq)+"-"+Date.now());
+  files.forEach((f,i)=>{const a=document.createElement('button');a.dataset.attachmentId='fixture-'+window.seq+'-'+i;if(f.type.startsWith('image/')){a.dataset.action='open-image';a.dataset.messageImage='original';const img=document.createElement('img');img.className='attachment-image';img.alt=f.name;a.append(img);}else{a.dataset.fileName=f.name;a.title=f.name;}row.append(a);if(f.type.startsWith('image/'))row.append(a.cloneNode(true));});
+ }
+};
+window.startRecording=()=>{
+ mic.dataset.dictationButton='recording';mic.setAttribute('aria-busy','false');
+ const cancel=document.createElement('button'),finish=document.createElement('button');
+ cancel.type=finish.type='button';if(window.fixtureLanguage==='ja'){cancel.dataset.action='cancel-dictation';finish.dataset.action='finish-dictation';}cancel.setAttribute('aria-label',window.fixtureLanguage==='ja'?'録音をキャンセル':'Diktat abbrechen');finish.setAttribute('aria-label',window.fixtureLanguage==='ja'?'文字起こし':'Diktat beenden');
+ cancel.textContent='Cancel';finish.textContent='Finish';mic.parentElement.insertBefore(cancel,mic);mic.parentElement.insertBefore(finish,mic);
+ cancel.onclick=()=>{cancel.remove();finish.remove();mic.dataset.dictationButton='idle';mic.setAttribute('aria-busy','false');};
+ finish.onclick=()=>{cancel.remove();finish.remove();mic.dataset.dictationButton='transcribing';mic.setAttribute('aria-busy','true');
+  setTimeout(()=>{editor.textContent='Incomplete transcript';editor.dispatchEvent(new Event('input',{bubbles:true}));},500);
+  setTimeout(()=>{editor.textContent='Complete dictated follow-up';editor.dispatchEvent(new Event('input',{bubbles:true}));mic.dataset.dictationButton='idle';mic.setAttribute('aria-busy','false');},3200);
+ };
+};
+function bindSend(){send.addEventListener("click",window.sendNative);editor.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();window.sendNative()}});}bindSend();
+window.hydrateThread=(namespace)=>{
+ const old=list,newList=old.cloneNode(true);
+ newList.querySelectorAll("article.message-row").forEach(n=>n.remove());old.replaceWith(newList);list=newList;
+ const oldComposer=document.querySelector("[data-role=composer]"),newComposer=oldComposer.cloneNode(true);
+ newComposer.querySelectorAll("[data-cgpt-lb-ui]").forEach(n=>n.remove());
+ oldComposer.replaceWith(newComposer);editor=newComposer.querySelector("[data-composer-markdown]");editor.innerHTML="<p><br></p>";
+ send=newComposer.querySelector('button:has(svg.icon-primary-action)');strip=newComposer.querySelector("[data-composer-attachments]");strip.replaceChildren();
+ picker=newComposer.querySelector('[data-role="file-input"]');mic=newComposer.querySelector('[data-dictation-button]');
+ threadNamespace=namespace;window.fixtureFiles=[];editor.addEventListener("input",refresh);bindPicker();bindSend();
+ window.addTurn(true,"Destination synthetic prompt","destination");window.addTurn(false,"Destination reply","destination-reply");window.activity(false,false);refresh();
+};
+refresh();
+</script></html>
