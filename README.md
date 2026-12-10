@@ -8,7 +8,7 @@ Stop waiting for each reply just to send the next prompt. Queue and repeat promp
 
 **Free · Open Source · MIT License · Local-first · Google Chrome**
 
-[Download ChatAutoRun OSS 1.9.1.5 — Developer Preview (ZIP)](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.5-preview/sb11-oss-v1.9.1.5.zip) · [SHA-256 checksum](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.5-preview/oss-SHA256SUMS.txt) · [Release notes](../../releases/tag/v1.9.1.5-preview)
+[Download ChatAutoRun OSS 1.9.1.5 — Developer Preview (ZIP)](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.5-preview/ChatAutoRun-OSS-Open-Source-ChatGPT-Web-Automation.zip) · [SHA-256 checksum](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.5-preview/oss-SHA256SUMS.txt) · [Release notes](../../releases/tag/v1.9.1.5-preview)
 
 **Developer preview:** reproducible build; inherited test failures and signed-in acceptance remain open. Not a stable release.
 
@@ -63,7 +63,7 @@ The 100-prompt and 50-repeat limits are defined in the current source; release-p
 
 ## Get started
 
-1. **Download:** Download the [developer preview ZIP](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.5-preview/sb11-oss-v1.9.1.5.zip), verify its [SHA-256 checksum](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.5-preview/oss-SHA256SUMS.txt) and extract it.
+1. **Download:** Download the [developer preview ZIP](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.5-preview/ChatAutoRun-OSS-Open-Source-ChatGPT-Web-Automation.zip), verify its [SHA-256 checksum](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.5-preview/oss-SHA256SUMS.txt) and extract it.
 2. **Install in Chrome:** Open `chrome://extensions`, enable Developer mode, select **Load unpacked** and choose the extracted folder containing `manifest.json`. Disable other extensions that automate the same composer.
 3. **Start automating:** Open or refresh ChatGPT Web. Enter your next prompt and select **Send later**, or type `/queue` followed by your prompt and press Enter. Expand the queue to edit or repeat prompts; pause whenever needed.
 
