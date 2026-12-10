@@ -58,7 +58,7 @@ def read_payload(root):
         runtime = data[name].decode("utf-8")
         if name in ("background.js", "content.js"):
             legacy = re.search(r"(?ms)^    function migrateQueueFields\(state, route\) \{.*?^    \}\n", runtime)
-            approved = {'background.js': '201e0648d4d65f4c6693a646fc6f540d2c784275aec20be3d20a670ed0040f96', 'content.js': '201e0648d4d65f4c6693a646fc6f540d2c784275aec20be3d20a670ed0040f96'}
+            approved = {'background.js': 'e08940162a30c6d1225e5af5d55df90a2a4aacc8c6e764e39ba8daf5168d798b', 'content.js': 'e08940162a30c6d1225e5af5d55df90a2a4aacc8c6e764e39ba8daf5168d798b'}
             if not legacy or digest(legacy.group(0).encode()) != approved[name]:
                 raise ValueError(f"{name}: migration changed; review required")
             runtime = runtime[:legacy.start()] + runtime[legacy.end():]

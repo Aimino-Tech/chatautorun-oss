@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ChatAutoRun OSS",
   "description": "Local-first ChatGPT prompt queue, after-reply sending and repeat prompts.",
-  "version": "1.9.1.5",
+  "version": "1.9.1.6",
   "minimum_chrome_version": "120",
   "permissions": [
     "storage",
@@ -89,5 +89,5 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none';"
   },
-  "version_name": "1.9.1.5 OSS"
+  "version_name": "1.9.1.6 OSS"
 }

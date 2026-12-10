@@ -673,7 +673,7 @@ test("Stale Remove after route change preserves both source and destination (BEH
   assert.equal(q[other].items[0].prompt,"Keep other","other chat unaffected");
 });
 
-test("Remove one carried-over handoff message from both chats, without touching separately queued duplicate text",async()=>{
+test("Remove one carried-over item from both chats; immutable legacy checkpoint cannot resurrect it",async()=>{
   const other="https://chatgpt.com/c/other";
   const third="https://chatgpt.com/c/independent";
   const copiedId="carried-uuid";
@@ -691,7 +691,10 @@ test("Remove one carried-over handoff message from both chats, without touching 
   assert.ok(!q[other]||!q[other].items.some(i=>i.id===copiedId),"handoff copy removed too");
   assert.equal(q[third].items[0].id,"independent","separate user queue remains");
   const savedRecovery=JSON.parse(page.sessionValues.get("cgptLongChatLoader.recovery.v1"));
-  assert.ok(!savedRecovery.savedItems.some(i=>i.id===copiedId),"handoff checkpoint cannot restore removed item");
+  assert.ok(savedRecovery.savedItems.some(i=>i.id===copiedId),"OSS preserves the immutable legacy checkpoint");
+  const reloaded=await loadContent({nextPromptQueueEnabled:true},Object.fromEntries(page.sessionValues),{realDefaultPanel:true,replyActive:false,nativeInline:true});
+  assert.ok(!savedQueues(reloaded)[route].items.some(i=>i.id===copiedId),"deleted item stays deleted on reload");
+  assert.equal(reloaded.sendButton.clickCount,0,"legacy transfer must never dispatch");
 });
 
 test("Remove does not pretend success if queue storage becomes unavailable",async()=>{
@@ -852,11 +855,14 @@ test("v1.9 migration preserves explicitly configured paused queue and pending re
     {realDefaultPanel:true,fakeClock:true,now,replyActive:true});
   const verify=p=>{
     const state=savedQueues(p)[route],actual=state.items.find(x=>x.id===item.id);
-    for(const field of ["modeConfigured","planBEnabled","planBDefaultMinutes","planAWaitSeconds","planAAntiFreezeEnabled","planAAntiFreezeMinutes","userPaused"])
+    for(const field of ["modeConfigured","planAWaitSeconds","userPaused"])
       assert.equal(state[field],seed.queues[route][field],field);
-    for(const field of ["id","routeKey","prompt","repeatRemaining","repeatTotal","planBNextAt","sendPendingAt","planBPendingAt","sendPendingRoute"])
+    for(const field of ["id","routeKey","prompt","repeatRemaining","repeatTotal","sendPendingAt","sendPendingRoute"])
       assert.equal(actual[field],item[field],field);
     assert.deepEqual(Array.from(actual.sendBaselineSignatures),item.sendBaselineSignatures);
+    assert.equal(actual.manualReviewRequired,true);
+    assert.ok(Object.keys(state).every(k=>!/^planB|^planAAntiFreeze/.test(k)));
+    assert.ok(Object.keys(actual).every(k=>!/^planB|^planAAntiFreeze/.test(k)));
     assert.equal(state.items.length,2);
     assert.equal(p.sendButton.clickCount,0);
   };
@@ -910,7 +916,7 @@ test("A stale queued prompt cannot stop a recently started reply", async () => {
   assert.equal(page.sendButton.clickCount,0);
 });
 
-test("60-minute active-reply anchor stops after a stable control and preserves queued item", async () => {
+test("60-minute legacy active-reply anchor never triggers hard Stop in OSS", async () => {
   const now=40_000_000;
   const seed={schemaVersion:2,queues:{[route]:{routeKey:route,modeConfigured:true,planBEnabled:false,items:[
     {id:"hour",prompt:"Folgeauftrag",routeKey:route,queuedAt:now-3_600_100}
@@ -929,10 +935,10 @@ test("60-minute active-reply anchor stops after a stable control and preserves q
   assert.equal(stop.clickCount,0,"wait for native Stop hydration");
   page.advanceTime(1_500);
   for(const cb of page.intervals)cb();
-  assert.equal(stop.clickCount,1,"Stop only once after 60 min + stabilization");
+  assert.equal(stop.clickCount,0,"removed hard-stop mode cannot click Stop");
   assert.equal(page.sendButton.clickCount,0,"no send while Stop remains visible");
   for(let i=0;i<3;i++)for(const cb of page.intervals)cb();
-  assert.equal(stop.clickCount,1,"no Stop click storm");
+  assert.equal(stop.clickCount,0,"no Stop click storm");
   assert.equal(savedQueues(page)[route].items[0].id,"hour");
 });
 
@@ -1487,12 +1493,12 @@ test("No Korean in current UI; German and English language choices are available
   assert.match(contentScript,/maximale länge des chats erreicht/);
 });
 
-test("Inline repeat counts stay independent; inherited per-item timing state remains compatible",async()=>{
+test("Inline repeat counts stay independent; after-reply setting preserves all counts",async()=>{
  const now=170_000_000;const page=await loadV19NativeContent({nextPromptQueueEnabled:true},queueForManualSend(["Auftrag A","Auftrag B","Auftrag C"]),{realDefaultPanel:true,replyActive:false,fakeClock:true,now});
  const counts=[3,5,2];for(let i=0;i<3;i++)nativeRepeat(page,i,counts[i]);
- assert.deepEqual(savedQueues(page)[route].items.map(x=>x.repeatRemaining),counts);popupTiming(page,"interval",1800);
- const items=savedQueues(page)[route].items;assert.deepEqual(items.map(x=>x.repeatRemaining),counts);page.v19.planBItem(items[1].id,7);page.v19.planBEnabled(items[2].id,false);
- assert.deepEqual(savedQueues(page)[route].items.map(x=>x.planBMinutes),[30,7,30]);assert.deepEqual(savedQueues(page)[route].items.map(x=>x.planBEnabled),[true,true,false]);assert.deepEqual(savedQueues(page)[route].items.map(x=>x.repeatRemaining),counts);assert.equal(nativeQueue(page).querySelectorAll("input").length,3);
+ assert.deepEqual(savedQueues(page)[route].items.map(x=>x.repeatRemaining),counts);popupTiming(page,"reply",15);
+ const items=savedQueues(page)[route].items;assert.deepEqual(items.map(x=>x.repeatRemaining),counts);
+ assert.ok(items.every(x=>!Object.keys(x).some(k=>k.startsWith("planB"))));assert.equal(savedQueues(page)[route].planAWaitSeconds,15);assert.equal(nativeQueue(page).querySelectorAll("input").length,3);
 });
 
 
@@ -1668,8 +1674,9 @@ test("Fresh popup defaults to after reply and explicit mode choice persists",asy
   const now=240_000_000;
   const page=await loadV19NativeContent({nextPromptQueueEnabled:true}, {}, {realDefaultPanel:true,fakeClock:true,now,replyActive:true});
   assert.equal(page.popup("tr-v19-timing-get").mode,"reply");
-  popupTiming(page,"interval",1800);popupTiming(page,"reply",15);
-  assert.equal(savedQueues(page)[route].planBEnabled,false);
+  popupTiming(page,"reply",15);
+  assert.equal(savedQueues(page)[route].planBEnabled,undefined);
+  assert.equal(savedQueues(page)[route].planAWaitSeconds,15);
   assert.equal(savedQueues(page)[route].modeConfigured,true);
   assert.equal(page.popup("tr-v19-timing-get").mode,"reply");
   assert.equal(page.sendButton.clickCount,0);
@@ -1684,16 +1691,16 @@ test("legacy queue without explicit choice migrates once to safe Plan A",async()
   }})};
   const page=await loadV19NativeContent({nextPromptQueueEnabled:true},seed,{realDefaultPanel:true,fakeClock:true,now,replyActive:true});
   const saved=savedQueues(page)[route];
-  assert.equal(saved.planBEnabled,false,"legacy queue defaults to A");
+  assert.equal(saved.planBEnabled,undefined,"legacy timed mode is removed");
   assert.equal(saved.modeConfigured,true,"migration is persisted exactly once");
   assert.equal(saved.items[0].repeatRemaining,1);
-  assert.equal(saved.items[0].planBNextAt,0,"no timed dispatch of unconfigured queue");
+  assert.equal(saved.items[0].planBNextAt,undefined,"no timed dispatch of unconfigured queue");
   page.composer.textContent="";runQueueIntervals(page);
   const panel=page.document.getElementById("tr-inline-composer-queue");
   assert.match(panel.querySelector(".tr-inline-summary").getAttribute("aria-label"),/Waiting for reply|Antwort abwarten|detecting reply end|reply running|Antwort läuft/);
   page.advanceTime(2000);runQueueIntervals(page);
   assert.match(panel.querySelector(".tr-inline-summary").getAttribute("aria-label"),/Waiting for reply|Antwort abwarten|detecting reply end|reply running|Antwort läuft/);
-  assert.equal(savedQueues(page)[route].items[0].planBNextAt,0,"no implicit interval across scans");
+  assert.equal(savedQueues(page)[route].items[0].planBNextAt,undefined,"no implicit interval across scans");
   assert.equal(page.sendButton.clickCount,0);
 });
 
@@ -2029,16 +2036,16 @@ test("Popup interval bridge switches real durations without diagnostic mode",asy
 
 });
 
-test("minute/second switch preserves the same queued messages and panel scroll",async()=>{
+test("changing after-reply delay preserves the same queued messages and panel scroll",async()=>{
  const page=await loadV19NativeContent({nextPromptQueueEnabled:true},{},{realDefaultPanel:true,replyActive:false});
  page.v19.enqueue("One shared queue",3);
  const original=savedQueues(page)[route].items.map(item=>item.id);
  const panel=nativeQueue(page);panel.scrollTop=117;
- popupTiming(page,"interval",1);
+ popupTiming(page,"reply",3);
  assert.deepEqual(savedQueues(page)[route].items.map(item=>item.id),original);
  assert.equal(nativeQueue(page).scrollTop,117);
  assert.equal(nativeRows(page).length,1);
- popupTiming(page,"interval",60);
+ popupTiming(page,"reply",60);
  assert.deepEqual(savedQueues(page)[route].items.map(item=>item.id),original);
  assert.equal(nativeQueue(page).scrollTop,117);
  assert.equal(nativeRows(page).length,1);
@@ -2097,9 +2104,9 @@ test('background queue restore makes a conversation queue visible in another tab
 
 test('background claim gates a native send and confirmed repeat persists to central queue',async()=>{
  const now=610_000_000;
- const queued={routeKey:route,modeConfigured:true,planBEnabled:true,planBDefaultMinutes:1,
+ const queued={routeKey:route,modeConfigured:true,planAWaitSeconds:3,
   items:[{id:'exclusive',prompt:'Guarded queued message',routeKey:route,queuedAt:now-60000,
-   planBEnabled:true,planBMinutes:1,planBNextAt:now-1000,repeatRemaining:2,repeatTotal:2}]};
+   repeatRemaining:2,repeatTotal:2}]};
  const bridge=backgroundQueueFixture(queued);
  const page=await loadContent({nextPromptQueueEnabled:true},{},{
   realDefaultPanel:true,fakeClock:true,now,replyActive:false,backgroundHandler:bridge.send});
@@ -2109,7 +2116,7 @@ test('background claim gates a native send and confirmed repeat persists to cent
   page.composer.textContent='';
  });
  for(let scan=0;scan<20;scan++) {
-  runQueueIntervals(page);page.runQueueRetryTimeouts();
+  page.advanceTime(1000);runQueueIntervals(page);page.runQueueRetryTimeouts();
   for(let n=0;n<20;n++) await Promise.resolve();
   if (bridge.calls.includes('cgpt-bg-complete')) break;
  }
@@ -2330,7 +2337,7 @@ test('Plan B is FIFO: later countdowns wait for confirmed predecessor, not enque
  assert.match(rowLabels()[1],/wart|wait|danach|then/i,'third must still wait after first ACK');
 });
 
-test('form submission fallback does not prevent the native submit default',async()=>{
+test('after-reply automation does not force native form submission while Send is missing',async()=>{
  const now=920_000_000;
  const page=await loadContent({nextPromptQueueEnabled:true},aggressivePlanBSeed(now),
   {realDefaultPanel:true,replyActive:false,fakeClock:true,now});
@@ -2346,8 +2353,9 @@ test('form submission fallback does not prevent the native submit default',async
   page.composer.textContent='';
  });
  runQueueIntervals(page);page.advanceTime(1900);runQueueIntervals(page);runQueueIntervals(page);
- assert.equal(fired,1,'native fallback observed');
- assert.equal(canceled,false,'extension must not cancel native submission');
+ assert.equal(fired,0,'no forced submit while native Send is missing');
+ assert.equal(canceled,false);
+ assert.equal(savedQueues(page)[route].items.length,1,'queued prompt remains available');
 });
 
 
@@ -2408,15 +2416,14 @@ test('removing queued head starts a fresh Plan B interval for the next item',asy
 });
 
 
-test('editing next-item seconds and repeat counters persists on input without losing editor',async()=>{
+test('editing after-reply seconds and repeat counters persists without losing editor',async()=>{
  const now=960_000_000;
  const page=await loadV19NativeContent({nextPromptQueueEnabled:true},
   queueForManualSend(['Prior item','Second item','Third item']),
   {realDefaultPanel:true,replyActive:false,fakeClock:true,now});
- popupTiming(page,"interval",1800);
- page.v19.planBItem("manual-1",23,true);
- assert.equal(savedQueues(page)[route].items[1].planBMinutes,23);
- assert.match(page.v19.label(1),/23/);
+ popupTiming(page,"reply",23);
+ assert.equal(savedQueues(page)[route].planAWaitSeconds,23);
+ assert.equal(savedQueues(page)[route].items[1].planBMinutes,undefined);
  nativeRepeat(page,2,8);
  assert.equal(savedQueues(page)[route].items[2].repeatRemaining,8);
  const repeat=nativeRows(page)[2].querySelector(".tr-v19-count");
@@ -2425,34 +2432,33 @@ test('editing next-item seconds and repeat counters persists on input without lo
 
 });
 
-test('queue accepts Add while background hydration is unavailable, then retries atomic enqueue',async()=>{
+test('unconfirmed enqueue keeps the composer and journal; explicit retry reuses the same ID',async()=>{
  const now=990_000_000;
- const backend=backgroundQueueFixture({routeKey:route,modeConfigured:true,planBEnabled:true,
-  planBDefaultMinutes:30,planBActivatedAt:now,items:[]});
- let outages=1;
- // The stub simulates the new atomic worker command (the fixture predates it).
+ const backend=backgroundQueueFixture({routeKey:route,modeConfigured:true,planAWaitSeconds:3,items:[]});
+ const attempted=[];
  const handler2=(message,callback)=>{
   if(message.type==='cgpt-bg-enqueue'){
-    if(outages-- >0)return callback({ok:false,error:'transient-worker-offline'});
-    const exists=backend.stored.items.some(item=>item.id===message.item.id);
-    if(!exists)backend.stored.items.push(message.item);
+    attempted.push(message.item.id);
+    // The first worker commit succeeds but its reply is lost. No duplicate is allowed on retry.
+    if(!backend.stored.items.some(item=>item.id===message.item.id))backend.stored.items.push(message.item);
+    if(attempted.length===1)return callback({ok:false,error:'transient-worker-offline'});
     return callback({ok:true,revision:100,state:backend.stored});
   }
   backend.send(message,callback);
  };
  const page=await loadV19NativeContent({nextPromptQueueEnabled:true},{},
-  {realDefaultPanel:true,replyActive:false,fakeClock:true,now,backgroundHandler:handler2,captureMock:true});
- await captureDraft(page,'Must survive temporary MV3 outage');
- assert.equal(savedQueues(page)[route].items.length,1,'Add is accepted into local durable staging');
- for(let n=0;n<24;n++)await Promise.resolve();
- assert.equal(JSON.parse(page.sessionValues.get('cgptLongChatLoader.pendingQueueAdds.v1')).length,1,
-  'pending entry survives a transient background failure');
- for(let scan=0;scan<8;scan++){
-  runQueueIntervals(page);
-  for(let n=0;n<32;n++)await Promise.resolve();
-  if(backend.stored.items.some(x=>x.prompt==='Must survive temporary MV3 outage'))break;
- }
- assert.equal(backend.stored.items.length,1,'transient failure automatically retries');
+  {realDefaultPanel:true,replyActive:true,fakeClock:true,now,backgroundHandler:handler2,captureMock:true});
+ const text='Must survive temporary MV3 outage';
+ await captureDraft(page,text);
+ assert.equal(page.composer.textContent,text,'unconfirmed Add must preserve the draft');
+ const journal=JSON.parse(page.sessionValues.get('trV19.plainCapture.v1'));
+ assert.equal(journal.length,1);assert.equal(journal[0].item.id,attempted[0]);
+ assert.equal(page.sendButton.clickCount,0);
+ await captureDraft(page,text);
+ assert.equal(attempted.length,2);assert.equal(attempted[1],attempted[0]);
+ assert.equal(backend.stored.items.length,1,'idempotent retry must not duplicate');
+ assert.equal(savedQueues(page)[route].items.length,1);
+ assert.equal(page.composer.textContent,'','clear only after acknowledgement');
  assert.equal(page.sendButton.clickCount,0,'Add alone does not accidentally send');
 });
 
@@ -2720,7 +2726,7 @@ test("Plan A recognizes square SVG path even without EN/DE labels",async()=>{
     .querySelector(".tr-inline-summary").getAttribute("aria-label"),/Stop sichtbar|Stop visible|Waiting for reply|Antwort abwarten/);
 });
 
-test("Plan A default 3s is configurable and persists separately from Plan B", async()=>{
+test("After-reply default 3s is configurable and rejects interval mode", async()=>{
   const now=790_000_000;
   const seed=queueForManualSend(["Default 3 seconds"]);
   const parsed=JSON.parse(seed["cgptLongChatLoader.nextPromptQueues.v2"]);
@@ -2743,8 +2749,8 @@ test("Plan A default 3s is configurable and persists separately from Plan B", as
   page.advanceTime(20_000);runQueueIntervals(page);
   assert.equal(page.sendButton.clickCount,0);
   assert.match(overview(),/00:10/);
-  popupTiming(page,"interval",1800);
-  assert.equal(savedQueues(page)[route].planAWaitSeconds,30,"Plan B leaves Plan A setting untouched");
+  assert.equal(page.popup("tr-v19-timing-get").mode,"reply");
+  assert.equal(savedQueues(page)[route].planAWaitSeconds,30);
 });
 
 test("Plan A anti-freeze defaults to 30 min; one hard Stop→Send per expired repeat", async()=>{
@@ -2846,7 +2852,7 @@ test("Plan A anti-freeze configuration persists and resets deadline, without alt
     "switching to Plan B does not silently re-enable fallback");
 });
 
-test("Plan A mode and anti-freeze preferences survive after final native queue delivery and reload",async()=>{
+test("After-reply setting survives final native queue delivery and reload; old hard-send options removed",async()=>{
   const now=920_000_000;
   const seed=queueForManualSend(["Final configured message"]);
   const parsed=JSON.parse(seed["cgptLongChatLoader.nextPromptQueues.v2"]);
@@ -2863,18 +2869,19 @@ test("Plan A mode and anti-freeze preferences survive after final native queue d
   assert.ok(saved,"configured empty route must remain persisted");
   assert.equal(saved.items.length,0);
   assert.equal(saved.modeConfigured,true);
-  assert.equal(saved.planBEnabled,false,"does not fall back to Plan B");
-  assert.equal(saved.planAAntiFreezeMinutes,45,"retains custom anti-freeze");
+  assert.equal(saved.planBEnabled,undefined,"timed mode removed");
+  assert.equal(saved.planAAntiFreezeMinutes,undefined,"hard-send option removed");
+  assert.equal(saved.planAWaitSeconds,5);
   const reloaded=await loadV19NativeContent({nextPromptQueueEnabled:true,queueDeliveryPolicy:"click-first"},
     Object.fromEntries(page.sessionValues),{realDefaultPanel:true,replyActive:false,
       fakeClock:true,now:now+10_000,persistLocalStorage:true});
   assert.equal(reloaded.popup("tr-v19-timing-get").mode,"reply");
-  assert.equal(reloaded.popup("tr-v19-timing-get").antiFreezeMinutes,45);
+  assert.equal(reloaded.popup("tr-v19-timing-get").seconds,5);
   assert.equal(reloaded.document.getElementById("tr-inline-composer-queue"),null);
   assert.equal(reloaded.sendButton.clickCount,0,"reload cannot re-send completed item");
 });
 
-test("Removing last queued item keeps explicit Plan A/B and anti-freeze settings",async()=>{
+test("Removing last queued item retains after-reply setting and removes legacy options",async()=>{
   const now=930_000_000;
   const seed=queueForManualSend(["Message cancelled by user"]);
   const parsed=JSON.parse(seed["cgptLongChatLoader.nextPromptQueues.v2"]);
@@ -2887,9 +2894,9 @@ test("Removing last queued item keeps explicit Plan A/B and anti-freeze settings
   const saved=savedQueues(page)[route];
   assert.ok(saved,"empty configured route is not deleted by cancel action");
   assert.equal(saved.items.length,0);
-  assert.equal(saved.planBEnabled,false);
+  assert.equal(saved.planBEnabled,undefined);
   assert.equal(saved.planAWaitSeconds,30);
-  assert.equal(saved.planAAntiFreezeMinutes,25);
+  assert.equal(saved.planAAntiFreezeMinutes,undefined);
   assert.equal(page.sendButton.clickCount,0);
 });
 

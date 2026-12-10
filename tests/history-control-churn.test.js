@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const source = fs.readFileSync(require("node:path").join(__dirname,"../content.js"),"utf8");
-const code = source.slice(source.indexOf("  function setTextIfChanged("),source.indexOf("  function listenForMathCopyEvents("));
+const code = source.slice(source.indexOf("    function setTextIfChanged("),source.indexOf("    function uiLang("));
 function fixture(){
  let writes=0;
  function node(){

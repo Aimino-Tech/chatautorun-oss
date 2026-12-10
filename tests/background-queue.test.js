@@ -298,7 +298,7 @@ test('coordinator without optional alarm APIs never opens browser tabs',async()=
 });
 
 
-test('confirmed FIFO first send starts the second timer in durable worker storage',async()=>{
+test('confirmed FIFO first send advances durable worker head without a timed-dispatch deadline',async()=>{
  const now=100000;
  const h=harness({now,tabs:[{id:1,url:A,active:true}]});
  const queued=state(A,{nextAt:now-1000});
@@ -313,8 +313,9 @@ test('confirmed FIFO first send starts the second timer in durable worker storag
  assert.equal(complete.ok,true);
  const restored=await h.message('cgpt-bg-hydrate',A,{state:queued});
  assert.equal(restored.state.items[0].id,'q2');
- assert.equal(restored.state.items[0].planBNextAt,now+30000,
-  'next item gets its full 30-second test interval after first ACK');
+ assert.equal(restored.state.items[0].planBNextAt,undefined,'removed timed mode must not reappear');
+ assert.equal(restored.state.items[0].repeatRemaining,1);
+ assert.equal(restored.state.items.length,1);
 });
 
 test('worker rejects a claim for queue item two before queue item one is confirmed',async()=>{
@@ -711,24 +712,28 @@ test('Goal V2 pending item and profile survive atomic handoff without a second q
   assert.equal(replay.ok,true);assert.equal(replay.state.items.length,1);
 });
 
-test('unconfigured legacy worker queue migrates to Plan A without dropping claims or timed checkpoints',async()=>{
+test('unconfigured legacy worker queue migrates to after-reply without dropping claims or ambiguous receipt',async()=>{
   const h=harness(),legacy=state(A);
   delete legacy.modeConfigured;
   const old=structuredClone(legacy);old.items[0].sendPendingAt=45000;old.items[0].planBPendingAt=44000;
   h.store['cgptLongChatLoader.backgroundQueues.v1']={routes:{[A]:{state:old,revision:7,claims:{q1:{itemId:'q1',token:'claim',tabId:1}}}}};
   const hydrated=await h.message('cgpt-bg-hydrate',A,{state:legacy});
   assert.equal(hydrated.ok,true);
-  assert.equal(hydrated.state.planBEnabled,false);
+  assert.equal(hydrated.state.planBEnabled,undefined);
   assert.equal(hydrated.state.planAWaitSeconds,3);
   assert.equal(hydrated.state.items[0].sendPendingAt,45000);
-  assert.equal(hydrated.state.items[0].planBPendingAt,44000);
+  assert.equal(hydrated.state.items[0].planBPendingAt,undefined);
+  assert.equal(hydrated.state.items[0].manualReviewRequired,true);
+  assert.equal(hydrated.state.userPaused,true);
   assert.deepEqual([...hydrated.pendingItemIds],['q1']);
-  assert.equal(hydrated.revision,8);
+  assert.ok(hydrated.revision>7);
   const again=await h.message('cgpt-bg-hydrate',A,{state:legacy});
-  assert.equal(again.revision,8);
+  assert.equal(again.revision,hydrated.revision);
+  assert.equal(again.state.items[0].manualReviewRequired,true);
   const configured=await h.message('cgpt-bg-hydrate',B,{state:state(B)});
-  assert.equal(configured.state.planBEnabled,true);
-  assert.equal(configured.state.items[0].planBNextAt,60000);
+  assert.equal(configured.state.planBEnabled,undefined);
+  assert.equal(configured.state.items[0].planBNextAt,undefined);
+  assert.equal(configured.state.items[0].repeatRemaining,2);
 });
 test('authoritative enqueue rejects oversized combined snapshot without altering existing queue',async()=>{
   const h=harness();const q=state(A);q.items[0].prompt='x'.repeat(150000);
@@ -1081,15 +1086,14 @@ test('DL05 legacy oversize hydrate is bounded and idempotent',async()=>{
  const next=await h.message('cgpt-bg-hydrate',A,{state:legacy});assert.equal(next.revision,first.revision);assert.equal(next.state.items[0].repeatRemaining,50);
 });
 
-test('FR-T01 atomic clear is revision fenced and preserves workflow',async()=>{
+test('FR-T01 atomic clear is revision fenced and preserves route settings',async()=>{
  const h=harness();const a=await h.message('cgpt-bg-hydrate',A,{state:state(A)});
- const mode=await h.message('cgpt-bg-workflow-get',A);
- const arm=await h.message('cgpt-bg-workflow-action',A,{action:'arm',actionId:'goal-clear-test-1',version:mode.version,automatic:true});
- assert.equal(arm.ok,true);
+ const changed={...a.state,planAWaitSeconds:15};
+ const update=await h.message('cgpt-bg-update',A,{state:changed,revision:a.revision});assert.equal(update.ok,true);
  assert.equal((await h.message('cgpt-bg-clear-queue',A,{revision:a.revision,ids:['q1']})).ok,false);
  const current=await h.message('cgpt-bg-hydrate',A,{state:state(A)});
  const result=await h.message('cgpt-bg-clear-queue',A,{revision:current.revision,ids:['q1']});assert.equal(result.ok,true);assert.equal(result.state.items.length,0);
- assert.equal((await h.message('cgpt-bg-workflow-get',A)).workflow.status,'armed');
+ assert.equal(result.state.planAWaitSeconds,15);
  assert.equal((await h.message('cgpt-bg-enqueue',A,{item:a.state.items[0],fallbackState:a.state})).alreadyConsumed,true);
 });
 
