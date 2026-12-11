@@ -226,10 +226,12 @@
         for (const item of Array.isArray(state.items) ? state.items : []) {
             if (!item || typeof item !== "object") continue;
             const pending = Number(item.planBPendingAt) || 0;
-            if (pending && !item.sendPendingAt) {
-                item.sendPendingAt = pending;
-                item.sendPendingRoute = route;
-                item.sendBaselineSignatures = [];
+            if (pending) {
+                if (!item.sendPendingAt) {
+                    item.sendPendingAt = pending;
+                    item.sendPendingRoute = route;
+                    item.sendBaselineSignatures = [];
+                }
                 item.manualReviewRequired = true;
                 state.userPaused = !0;
                 state.reason = "legacy-unconfirmed-review";

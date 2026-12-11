@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const source = require('node:fs').readFileSync(require('node:path').join(__dirname,'../content.js'),'utf8');
 function extract(start,end) {
-  return source.slice(source.indexOf('  function '+start+'('),source.indexOf('  function '+end+'('));
+  return source.slice(source.indexOf('    function '+start+'('),source.indexOf('    function '+end+'('));
 }
 test('plain native draft mutations do not trigger either observer or fake active reply',()=>{
   class Element {
@@ -57,7 +57,7 @@ test('dirty UI refresh and adaptive worker keep one fallback, independent deadli
     NEXT_PROMPT_CHECK_INTERVAL_MS:1500,lastQueuePollAt:0,queueUiDirty:true,lastQueueUiMountAt:0,inlineDrag:null,inlineRoot:{isConnected:true},nextPromptPanel:null,nextPromptToggleButton:null,
     nextPromptSendFlight:null,nextPromptInputReady:null,pendingNativeClicks:[],pendingQueueAdds:[],pendingSendNow:[],
     backgroundClaim:null,backgroundHydrateFlight:null,backgroundQueueSyncFailed:false,peerQueueRefresh:null,editSyncRevisions:new Map(),
-    impactWatchRoute:'',imageReplay:null,imageCaptureFlight:false,dictationIntent:null,goalModeFlight:false,composerModesState:null,
+    impactWatchRoute:'',imageReplay:null,imageCaptureFlight:false,dictationIntent:null,plainCaptureFlight:null,watchTransientLocks:()=>{},watchNativeEditLease:()=>{},automationWatchdogStopped:false,
     readPlanAReplyBarrier:()=>null,getRecoveryState:()=>null,backgroundQueueEnabledFor:()=>true,backgroundHydratedRoute:route,
     controllerIsOwner:()=>true,currentRouteKey:()=>route,state:{items:[]},getActiveNextPromptQueueState(){return c.state},
     renderNextPromptPanel(){c.mountInlineQueue(c.state)},mountInlineQueue(state){c.mounts++;c.queueUiDirty=false;c.lastQueueUiMountAt=Date.now();},
@@ -90,7 +90,7 @@ test('Stop search uses one composer lookup, skips ordinary button layout and pre
  const hidden=button(true,false),local=button(true),portal=button(true);
  let localButtons=[...ordinary,hidden,local],globalButtons=[...localButtons,portal];
  const c={document:{body,documentElement:{}},foregroundChatSurface:()=>null,getMessageScope:()=>scope,getComposerScope:()=>{composerReads++;return composer},safeQueryAll:(s,r)=>r===scope?localButtons:globalButtons,isExtensionUi:()=>false,isNativeGenerationStop:(b,cs)=>{assert.equal(cs,composer);semanticReads++;return b.stop},isVisibleDomElement:b=>{visibleReads++;return b.visible}};
- vm.createContext(c);const start=source.indexOf('  function findHourlyStopButton('),end=source.indexOf('  // Stop only after',start);vm.runInContext(source.slice(start,end),c);
+ vm.createContext(c);const start=source.indexOf('    function findHourlyStopButton('),end=source.indexOf('    const STOP_BUTTON_HYDRATION_MS',start);vm.runInContext(source.slice(start,end),c);
  assert.equal(c.findHourlyStopButton(),local);assert.equal(composerReads,1);assert.equal(visibleReads,2);
  localButtons=[...ordinary,hidden];globalButtons=[...localButtons,portal];composerReads=visibleReads=semanticReads=0;
  assert.equal(c.findHourlyStopButton(),portal);assert.equal(composerReads,1);assert.equal(visibleReads,2);assert.equal(semanticReads,202);
@@ -124,7 +124,7 @@ test('draft readiness coalesces 100 keystrokes, immediate empty and special inpu
   const c={window:{setTimeout(fn){tasks.set(++id,fn);return id},clearTimeout(i){tasks.delete(i)}},
     dotsRoute:()=>false,controllerIsOwner:()=>true,findComposer:()=>editor,nativeCaptureButton:{isConnected:true,closest:()=>form},syncSplitReadiness(){checks++}};
   vm.createContext(c);
-  const a=source.indexOf('  let draftReadinessTimer='),b=source.indexOf('  function syncSplitReadiness(',a);
+  const a=source.indexOf('    let draftReadinessTimer ='),b=source.indexOf('    function observePlainDraftReadiness(',a);
   vm.runInContext(source.slice(a,b),c);
   for(let i=0;i<100;i++){editor.textContent+='a';c.scheduleDraftReadiness(editor,'insertText');}
   assert.equal(checks,1);assert.equal(tasks.size,1);
@@ -230,7 +230,7 @@ test('rate-limit traversal excludes history and composer before visibility work'
  root.children=[...history,new Element('script',false,true,'script'),visible,hidden];
  let layout=0;
  const c={Element,TURN_CLOSEST_SELECTOR:'article',isExtensionUi:()=>false,isVisibleDomElement:n=>{layout++;return n.visible}};
- vm.createContext(c);vm.runInContext(extract('collectRateLimitNoticeText','collectNonExtensionText'),c);
+ vm.createContext(c);vm.runInContext(extract('collectRateLimitNoticeText','showNextPromptToast'),c);
  assert.equal(c.collectRateLimitNoticeText(root),'Too many requests');assert.equal(layout,2);
 });
 
@@ -264,7 +264,7 @@ test('queue without pending send receipts avoids transcript reconciliation entir
 });
 
 test('reply fingerprint memo is exact-input bound, detects edited text and IDs, and retains only two turns',()=>{
- const begin=source.indexOf('  const replyFingerprintCache=new Map();'),end=source.indexOf('  function readPlanAReplyEvidence(',begin);
+ const begin=source.indexOf('    const replyFingerprintCache = new Map;'),end=source.indexOf('    function readPlanAReplyEvidence(',begin);
  assert.ok(begin>=0&&end>begin);
  let normalizations=0;
  const c={compactQueueText:s=>{normalizations++;return s.replace(/\s+/g,' ').trim()},durableUserTurnSignature:t=>t.id};

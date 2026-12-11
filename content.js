@@ -1,26 +1,26 @@
 (() => {
     const CONTENT_BOOT_FLAG = "__CGPT_LONG_CHAT_LOADER_CONTENT_ACTIVE_V171__";
     const previousControllerVersion = window[CONTENT_BOOT_FLAG];
-    if (previousControllerVersion === "1.9.1.5") {
+    if (previousControllerVersion === "1.9.1.6") {
         try {
             window.__trV19ConfigureComposerGuard?.();
             window.dispatchEvent(new CustomEvent("cgpt-lb-force-scan", {
-                detail: "1.9.1.5"
+                detail: "1.9.1.6"
             }));
         } catch {}
         return;
     }
     if (previousControllerVersion) try {
         window.dispatchEvent(new CustomEvent("cgpt-lb-controller-replaced", {
-            detail: "1.9.1.5"
+            detail: "1.9.1.6"
         }));
     } catch {}
-    window[CONTENT_BOOT_FLAG] = "1.9.1.5";
-    const controllerToken = "1.9.1.5:" + Math.random().toString(36).slice(2);
+    window[CONTENT_BOOT_FLAG] = "1.9.1.6";
+    const controllerToken = "1.9.1.6:" + Math.random().toString(36).slice(2);
     let controllerRetired = !1, automationWatchdogStopped = !1;
     document.documentElement && document.documentElement.setAttribute("data-cgpt-lb-current-controller", controllerToken);
     function controllerIsOwner() {
-        return !controllerRetired && window[CONTENT_BOOT_FLAG] === "1.9.1.5" && (!document.documentElement || document.documentElement.getAttribute("data-cgpt-lb-current-controller") === controllerToken);
+        return !controllerRetired && window[CONTENT_BOOT_FLAG] === "1.9.1.6" && (!document.documentElement || document.documentElement.getAttribute("data-cgpt-lb-current-controller") === controllerToken);
     }
     const HIDDEN_CLASS = "cgpt-lb-hidden";
     const NEXT_PROMPT_TOAST_ID = "cgpt-lb-next-prompt-toast-v152";
@@ -904,7 +904,7 @@
                 const script = document.createElement("script");
                 script.src = runtime.getURL("mainWorld.js");
                 script.async = !1;
-                script.dataset.cgptLbFallbackMainWorld = "1.9.1.5";
+                script.dataset.cgptLbFallbackMainWorld = "1.9.1.6";
                 const target = document.documentElement || document.head || document.body;
                 if (!target) return;
                 target.appendChild(script);
@@ -986,7 +986,7 @@
             if (message.type === "cgpt-bg-ui-ping") {
                 sendResponse({
                     ok: controllerIsOwner(),
-                    version: "1.9.1.5",
+                    version: "1.9.1.6",
                     composerGuard: window.__turnrelayQueueGuardV1?.configured?.() ? window.__turnrelayQueueGuardV1.version : 0
                 });
                 return !1;
@@ -5630,7 +5630,7 @@
         const entry = {
             timestamp: new Date(now).toISOString(),
             source: "queue",
-            version: "1.9.1.5",
+            version: "1.9.1.6",
             event: event,
             reason: reason,
             plan: "A",
@@ -7167,10 +7167,12 @@
         for (const item of Array.isArray(state.items) ? state.items : []) {
             if (!item || typeof item !== "object") continue;
             const pending = Number(item.planBPendingAt) || 0;
-            if (pending && !item.sendPendingAt) {
-                item.sendPendingAt = pending;
-                item.sendPendingRoute = route;
-                item.sendBaselineSignatures = [];
+            if (pending) {
+                if (!item.sendPendingAt) {
+                    item.sendPendingAt = pending;
+                    item.sendPendingRoute = route;
+                    item.sendBaselineSignatures = [];
+                }
                 item.manualReviewRequired = true;
                 state.userPaused = !0;
                 state.reason = "legacy-unconfirmed-review";
@@ -9589,7 +9591,7 @@
             routeActive: isLikelyChatSurface(),
             enabled: settings.enabled,
             apiTrimmedCurrentConversation: apiTrimmedCurrentConversation,
-            contentVersion: "1.9.1.5",
+            contentVersion: "1.9.1.6",
             mainWorldVersion: document.documentElement ? document.documentElement.getAttribute("data-cgpt-lb-main-version") : null,
             mainWorldFallbackInjected: mainWorldFallbackInjected,
             patchHealth: readPatchHealth(),
@@ -9742,7 +9744,7 @@
         return {
             timestamp: (new Date).toISOString(),
             source: source || "content",
-            version: "1.9.1.5",
+            version: "1.9.1.6",
             pageUrl: location.href,
             routeKey: currentRouteKey(),
             message: safeArgs.join(" "),
