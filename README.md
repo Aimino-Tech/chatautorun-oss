@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Queue and repeat prompts in ChatGPT Web.</strong><br>
-  Write, research and refine without manual follow-ups.
+  Batch image generation, research and more — without manual follow-ups.
 </p>
 
 <p align="center">
@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/hero-human-api-v2.svg" alt="Stop babysitting ChatGPT: replace the manual human messaging loop with automatic follow-ups and repeated prompts." width="100%">
+  <img src="assets/hero-human-api-v2.svg" alt="Stop babysitting ChatGPT: automate follow-ups, repeated prompts and batch image-generation workflows." width="100%">
 </p>
 
 <h2 align="center">Try it</h2>
@@ -24,7 +24,7 @@
   </tr>
   <tr>
     <td width="50%" valign="top" align="center"><strong>Coding</strong><br>Find bugs → propose fixes → review.</td>
-    <td width="50%" valign="top" align="center"><strong>Repeat</strong><br>“Find weaknesses and improve.” ×5</td>
+    <td width="50%" valign="top" align="center"><strong>Batch image generation</strong><br>Queue different scenes or repeat one prompt to generate a batch.</td>
   </tr>
 </table>
 
@@ -32,7 +32,7 @@
 
 1. [Download the OSS ZIP](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.6-rc.1/ChatAutoRun-OSS-Open-Source-ChatGPT-Web-Automation.zip), [verify checksum](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.6-rc.1/oss-SHA256SUMS.txt) and extract.
 2. Open `chrome://extensions` → Developer mode → Load unpacked. Select the folder with `manifest.json`.
-3. In ChatGPT, type your next prompt → **Send later**. Set repeats in the queue.
+3. In ChatGPT, type your next prompt → **Send later**. Queue different image prompts or set repeats.
 
 <p align="center">
   Chrome 120+ · <a href="https://github.com/Aimino-Tech/chatautorun-oss/releases/tag/v1.9.1.6-rc.1">Release candidate</a> · <a href="docs/quickstart.md">Installation &amp; build</a>
