@@ -1,8 +1,8 @@
 <h1 align="center">ChatAutoRun OSS</h1>
 
 <p align="center">
-  Turn drafts into polished work, questions into research, and ideas into better code.<br>
-  <strong>Queue your follow-ups once. Let ChatGPT work through them.</strong>
+  Queue and repeat prompts in ChatGPT Web.<br>
+  <strong>Get through your entire workflow without sending every follow-up yourself.</strong>
 </p>
 
 <p align="center">
@@ -15,16 +15,16 @@
   <img src="assets/oss-workflow.svg" alt="Stop babysitting ChatGPT: queue critique, rewrite and polish prompts once, then let ChatGPT work through them. Writing, research and code reviews, with up to 100 queued prompts and 50 repeats." width="100%">
 </p>
 
-<h2 align="center">Try it</h2>
+<h2 align="center">Try these workflows</h2>
 
 <table width="100%">
   <tr>
-    <td width="50%" valign="top"><strong>Writing</strong><br>Turn a rough article into a polished draft.</td>
-    <td width="50%" valign="top"><strong>Research</strong><br>Work through research questions and compile a report.</td>
+    <td width="50%" valign="top"><strong>Writing</strong><br>Draft an article → challenge the hook → revise.</td>
+    <td width="50%" valign="top"><strong>Research</strong><br>Research five competitors → compare → summarize.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><strong>Coding</strong><br>Review a code snippet and refine the proposed fix.</td>
-    <td width="50%" valign="top"><strong>Iterative improvement</strong><br>Repeat a critique-and-refine prompt over several rounds.</td>
+    <td width="50%" valign="top"><strong>Coding</strong><br>Find the bug → propose a patch → review edge cases.</td>
+    <td width="50%" valign="top"><strong>Iterative improvement</strong><br>Repeat “Find weaknesses and improve the result” 5×.</td>
   </tr>
 </table>
 
@@ -39,8 +39,7 @@
 </p>
 
 <p align="center">
-  Want to connect external AI agents? <a href="https://github.com/Aimino-Tech/chatautorun-mcp">ChatAutoRun MCP</a><br>
-  Want the extended Chrome edition? <a href="https://chromewebstore.google.com/detail/chatautorun-v19-dev-previ/mdfnoonpnelemjfahmdoalpikfjdlgpc">Chrome Web Store</a>
+  <a href="https://github.com/Aimino-Tech/chatautorun-mcp">For AI agents: ChatAutoRun MCP</a> · <a href="https://chromewebstore.google.com/detail/chatautorun-v19-dev-previ/mdfnoonpnelemjfahmdoalpikfjdlgpc">Extended Chrome edition</a>
 </p>
 
 ---
