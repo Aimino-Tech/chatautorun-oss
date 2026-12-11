@@ -17,14 +17,14 @@
 
 <h2 align="center">Try it</h2>
 
-<table width="100%">
+<table align="center">
   <tr>
     <td width="50%" valign="top" align="center"><strong>Writing</strong><br>Draft → critique → rewrite.</td>
-    <td width="50%" valign="top" align="center"><strong>Research</strong><br>Research → compare → summarize.</td>
+    <td width="50%" valign="top" align="center"><strong>Research</strong><br>Ask → compare → summarize.</td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center"><strong>Coding</strong><br>Find bugs → propose fixes → review.</td>
-    <td width="50%" valign="top" align="center"><strong>Repeat</strong><br>“Find the biggest weakness and fix it.” ×5</td>
+    <td width="50%" valign="top" align="center"><strong>Repeat</strong><br>“Find weaknesses and improve.” ×5</td>
   </tr>
 </table>
 
