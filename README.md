@@ -1,106 +1,50 @@
-# ChatAutoRun OSS – Open Source ChatGPT Web Automation
+<h1 align="center">ChatAutoRun OSS</h1>
 
-## Stop babysitting ChatGPT.
+<p align="center">
+  Queue your next prompts while ChatGPT is still working.<br>
+  <strong>Less prompting. More done.</strong> Free, open source and local-first.
+</p>
 
-**Get more work done with AI. Manage it less.**
+<p align="center">
+  <a href="#quickstart"><img alt="Install in Chrome" src="https://img.shields.io/badge/Install%20in%20Chrome-0F766E?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=white"></a>&nbsp;
+  <a href="https://www.youtube.com/watch?v=uFbHvf8xSAM"><img alt="Watch demo" src="https://img.shields.io/badge/Watch%20demo-334155?style=for-the-badge&amp;logo=youtube"></a>&nbsp;
+  <a href="https://github.com/Aimino-Tech/chatautorun-oss/releases/tag/v1.9.1.6-rc.1"><img alt="Download OSS" src="https://img.shields.io/badge/Download%20OSS-334155?style=for-the-badge&amp;logo=github"></a>
+</p>
 
-Stop waiting for each reply just to send the next prompt. Queue and repeat prompts directly in ChatGPT Web, so your workflows keep moving while you focus on other work.
+<p align="center">
+  <img src="assets/oss-workflow.svg" alt="Stop babysitting ChatGPT: queue up to 100 prompts and repeat a prompt up to 50 times, with automatic sending after each reply." width="100%">
+</p>
 
-**Free · Open Source · MIT License · Local-first · Google Chrome**
+<h2 align="center">Try it</h2>
 
-[Download ChatAutoRun OSS 1.9.1.5 — Developer Preview (ZIP)](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.5-preview/ChatAutoRun-OSS-Open-Source-ChatGPT-Web-Automation.zip) · [SHA-256 checksum](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.5-preview/oss-SHA256SUMS.txt) · [Release notes](../../releases/tag/v1.9.1.5-preview)
-
-**Developer preview:** reproducible build; inherited test failures and signed-in acceptance remain open. Not a stable release.
-
-![ChatAutoRun OSS example workflow: queue a prompt with an attachment, auto-send after the current reply, and repeat instructions](assets/oss-workflow.svg)
-
-*Example workflow in ChatGPT Web (illustration). Queue and repeat limits are source-defined; exact-release qualification is pending.*
-
-| Queue | Auto-send | Repeat |
-| --- | --- | --- |
-| Prepare multiple tasks at once. | Stop manually sending follow-ups. | Automate iterative improvement. |
-
-## See ChatAutoRun in action
-
-<table>
-<tr>
-<td width="240" valign="middle"><a href="https://www.youtube.com/watch?v=uFbHvf8xSAM"><img src="assets/chatautorun-demo-preview.svg" width="220" alt="Play the ChatAutoRun Chrome extension demo on YouTube"></a></td>
-<td valign="middle"><strong>See ChatAutoRun in action</strong><br>
-See how queue and repeat reduce manual follow-ups in ChatGPT Web.<br><br>
-<a href="https://www.youtube.com/watch?v=uFbHvf8xSAM">Watch the demo on YouTube</a></td>
-</tr>
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top"><strong>Writing</strong><br>Draft → critique → rewrite → polish.</td>
+    <td width="50%" valign="top"><strong>Research</strong><br>Queue questions → compare findings → summarize.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>Coding</strong><br>Analyze → propose fixes → review.</td>
+    <td width="50%" valign="top"><strong>Iterative tasks</strong><br>Repeat a refinement prompt until your planned iterations finish.</td>
+  </tr>
 </table>
 
-The demo showcases the extended Chrome extension, including the Queue and Repeat capabilities shared with OSS.
+<h2 align="center">Quickstart</h2>
 
-## What can you automate?
+1. [Download the OSS ZIP](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.6-rc.1/ChatAutoRun-OSS-Open-Source-ChatGPT-Web-Automation.zip), [verify checksum](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.6-rc.1/oss-SHA256SUMS.txt) and extract.
+2. Open `chrome://extensions` → Developer mode → Load unpacked.
+3. Open ChatGPT, type your next prompt and select **Send later**.
 
-| Use case | What you can achieve |
-| --- | --- |
-| Iterative improvement | Run multiple code, document or strategy review cycles automatically. |
-| Batch processing | Prepare multiple tasks without submitting each prompt individually. |
-| Multi-step workflows | Research → Analyze → Write → Review. |
-| Long-running tasks | Keep prepared workflows moving without constantly typing "continue." |
-| Parallel workflows | Prepare independent prompt queues across multiple conversations. |
+<p align="center">
+  Chrome 120+ · <a href="https://github.com/Aimino-Tech/chatautorun-oss/releases/tag/v1.9.1.6-rc.1">Release candidate</a> · <a href="docs/quickstart.md">Installation &amp; build guide</a>
+</p>
 
-## Key features
-
-### Prompt Queue — Automate multiple different tasks
-
-- Up to 100 queued prompts per chat.
-- Automatic sending after each reply.
-- Text and supported file attachments.
-- Edit, reorder, remove and pause queued prompts.
-
-### Prompt Repeat — Automate repetitive work
-
-- Up to 50 repeats per queued prompt.
-- Continuous review and refinement.
-- Fewer manual follow-up actions.
-- Configurable after-reply delay.
-
-The 100-prompt and 50-repeat limits are defined in the current source; release-package validation remains required.
-
-## Get started
-
-1. **Download:** Download the [developer preview ZIP](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.5-preview/ChatAutoRun-OSS-Open-Source-ChatGPT-Web-Automation.zip), verify its [SHA-256 checksum](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.5-preview/oss-SHA256SUMS.txt) and extract it.
-2. **Install in Chrome:** Open `chrome://extensions`, enable Developer mode, select **Load unpacked** and choose the extracted folder containing `manifest.json`. Disable other extensions that automate the same composer.
-3. **Start automating:** Open or refresh ChatGPT Web. Enter your next prompt and select **Send later**, or type `/queue` followed by your prompt and press Enter. Expand the queue to edit or repeat prompts; pause whenever needed.
-
-Requires Chrome 120+, an active browser and computer, and your own ChatGPT access.
-
-## Free, open source and local-first
-
-- MIT-licensed source code.
-- Automation directly inside your existing ChatGPT Web interface.
-- No separate Aimino account or API key required for the core workflow.
-- No separate Aimino backend for processing your prompts.
-
-Build from source using Python 3.10+:
-
-```bash
-python3 tools/build_oss.py
-```
-
-The builder reports per-file and package SHA-256 hashes. Build twice from the same tree and environment to verify reproducibility. Only allowlisted runtime and legal files are packaged.
-
-See [Privacy](PRIVACY.md), [Security](SECURITY.md), [License](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md) for details. Report reproducible bugs through the issue tracker using synthetic examples; do not share private conversation data.
-
-## More advanced automation
-
-<table>
-<tr>
-<td width="240" valign="middle"><a href="https://chromewebstore.google.com/detail/chatautorun-v19-dev-previ/mdfnoonpnelemjfahmdoalpikfjdlgpc"><img src="assets/chatautorun-extension-promo.png" width="220" alt="ChatAutoRun Chrome extension — Less prompting. More done."></a></td>
-<td valign="middle"><strong>ChatAutoRun Chrome Extension</strong><br>
-The free Chrome extension adds interval scheduling and automatic chat rollover for longer workflows, including overnight runs with your browser and computer active.<br><br>
-<a href="https://chromewebstore.google.com/detail/chatautorun-v19-dev-previ/mdfnoonpnelemjfahmdoalpikfjdlgpc">Get it on the Chrome Web Store</a></td>
-</tr>
-</table>
+<p align="center">
+  Want to connect external AI agents? <a href="https://github.com/Aimino-Tech/chatautorun-mcp">ChatAutoRun MCP</a><br>
+  Want the extended Chrome edition? <a href="https://chromewebstore.google.com/detail/chatautorun-v19-dev-previ/mdfnoonpnelemjfahmdoalpikfjdlgpc">Chrome Web Store</a>
+</p>
 
 ---
 
-**Less prompting. More done.**
-
-Built by [Aimino](https://aimino.de/). Independent of OpenAI.
-
-Normal ChatGPT usage limits apply. OSS uses after-reply automation and keeps queued prompts in their original conversation. It does not include interval scheduling, automatic rollover, Goal/Boost, Dots, MCP or transcript export. Delivery is not guaranteed if the browser closes, the page changes or ChatGPT is unavailable. If delivery is uncertain, check the conversation before retrying. Follow the applicable [OpenAI terms](https://openai.com/policies/terms-of-use/) and usage rules.
+<p align="center">
+  <a href="LICENSE">MIT</a> · <a href="PRIVACY.md">Privacy</a> · <a href="SECURITY.md">Security</a> · <a href="https://github.com/Aimino-Tech/chatautorun-oss/issues">Issues</a> · <a href="https://aimino.de/">Aimino</a>
+</p>

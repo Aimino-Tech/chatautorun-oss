@@ -1,26 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="810" viewBox="0 0 640 405" font-family="Arial, Helvetica, sans-serif">
-<title>ChatAutoRun OSS — Queue. Repeat. Relax.</title><desc>Example workflow diagram, not a product screenshot. Source-defined queue and repetition limits, pending exact release qualification.</desc>
-<defs><linearGradient id="herooss" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E8F3FD"/><stop offset="1" stop-color="#EFEBFC"/></linearGradient></defs>
-<rect width="640" height="405" rx="14" fill="url(#herooss)"/>
-<text x="320" y="39" text-anchor="middle" font-size="29" font-weight="700" fill="#16243A">Stop babysitting ChatGPT.</text>
-<text x="320" y="64" text-anchor="middle" font-size="18" fill="#526278">Queue. Repeat. Relax.</text>
-<rect x="26" y="80" width="286" height="33" rx="8" fill="#FFFFFF"/><rect x="328" y="80" width="286" height="33" rx="8" fill="#FFFFFF"/>
-<text x="169" y="102" text-anchor="middle" font-size="15" font-weight="700" fill="#1265E7">Up to 100 queued prompts</text><text x="471" y="102" text-anchor="middle" font-size="15" font-weight="700" fill="#1265E7">Up to 50 repeats per prompt</text>
-<rect x="26" y="125" width="588" height="222" rx="11" fill="#FFFFFF" stroke="#DCE5F0"/>
-<rect x="38" y="135" width="564" height="22" rx="7" fill="#F1F4F8"/>
-<circle cx="49" cy="146" r="3" fill="#B5BFCC"/><circle cx="59" cy="146" r="3" fill="#B5BFCC"/><circle cx="69" cy="146" r="3" fill="#B5BFCC"/>
-<text x="320" y="150" text-anchor="middle" font-size="11" fill="#526278">chatgpt.com</text>
-<text x="43" y="180" font-size="17" font-weight="700" fill="#16243A">ChatGPT Web</text>
-<rect x="251" y="190" width="345" height="28" rx="10" fill="#EBEEF2"/>
-<text x="265" y="209" font-size="14" fill="#16243A">Review my implementation.</text>
-<text x="43" y="236" font-size="13" fill="#526278">Generating response...</text>
-<rect x="38" y="248" width="564" height="86" rx="9" fill="#FFFFFF" stroke="#CBD5E1"/>
-<text x="50" y="267" font-size="15" font-weight="700" fill="#1265E7">1 queued · After Reply</text><text x="588" y="267" text-anchor="end" font-size="13" fill="#526278">1 / 100</text>
-<rect x="48" y="275" width="544" height="49" rx="6" fill="#F1F4F9"/>
-<text x="58" y="292" font-size="14" fill="#16243A">Analyze the design and suggest improvements.</text>
-<rect x="58" y="299" width="170" height="19" rx="5" fill="#FFFFFF" stroke="#CBD5E1"/><path d="M66 303h7l4 4v7H66z M73 303v4h4" fill="none" stroke="#1265E7" stroke-width="1"/><text x="83" y="312" font-size="11" fill="#526278">architecture.pdf</text>
-<text x="577" y="311" text-anchor="end" font-size="22" font-weight="700" fill="#4776ED">50×</text>
-<rect x="26" y="360" width="188" height="32" rx="7" fill="#FFFFFF"/><text x="120" y="381" text-anchor="middle" font-size="16" font-weight="700" fill="#1265E7">Queue prompts</text>
-<rect x="226" y="360" width="188" height="32" rx="7" fill="#FFFFFF"/><text x="320" y="381" text-anchor="middle" font-size="16" font-weight="700" fill="#1265E7">Auto-send</text>
-<rect x="426" y="360" width="188" height="32" rx="7" fill="#FFFFFF"/><text x="520" y="381" text-anchor="middle" font-size="16" font-weight="700" fill="#1265E7">Repeat tasks</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="600" viewBox="0 0 1320 600" role="img" aria-labelledby="t d">
+<title id="t">Stop babysitting ChatGPT.</title><desc id="d">Before: manually wait and send the next prompt. After: prepare a queue and send each prompt automatically after a reply. Source-defined limits of 100 queued prompts and 50 repeats.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#080c14"/><stop offset="1" stop-color="#101c26"/></linearGradient><linearGradient id="card" x2="0" y2="1"><stop stop-color="#192333"/><stop offset="1" stop-color="#101721"/></linearGradient><linearGradient id="value" x2="1" y2="1"><stop stop-color="#12382f"/><stop offset="1" stop-color="#10241f"/></linearGradient><radialGradient id="glow"><stop stop-color="#2dd4bf" stop-opacity=".12"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient><marker id="arrow" orient="auto" markerWidth="7" markerHeight="7" refX="8" refY="5" viewBox="0 0 10 10"><path d="M0 0L10 5 0 10Z" fill="#65e4c4"/></marker><style>text{font-family:Inter,Arial,Helvetica,sans-serif;fill:#edf3f9}.k{font-size:15px;letter-spacing:2px;font-weight:700;fill:#78dfc4}.h{font-size:52px;font-weight:750;letter-spacing:-1.6px}.sub{font-size:23px;fill:#b5c5d5}.head{font-size:27px;font-weight:700;letter-spacing:-.4px}.small{font-size:18px;fill:#b3c4d4}.label{font-size:15px;font-weight:700;letter-spacing:1.2px;fill:#85d9c5}.muted{font-size:15px;fill:#a1b3c5}.node{font-size:23px;font-weight:700;letter-spacing:-.3px}.num{font-size:55px;font-weight:750;letter-spacing:-2px;fill:#a5f2d4}</style></defs>
+<rect width="1320" height="600" rx="22" fill="url(#bg)"/><circle cx="1095" cy="125" r="430" fill="url(#glow)"/>
+<text x="42" y="43" class="k">CHATAUTORUN / CHATGPT WEB AUTOMATION</text><text x="42" y="104" class="h">Stop babysitting ChatGPT.</text><text x="42" y="142" class="sub">Queue your next prompts now. Let them run after each reply.</text>
+<rect x="42" y="170" width="790" height="380" rx="18" fill="url(#card)" stroke="#314557"/>
+<text x="66" y="204" class="label" style="fill:#e3a8a8">BEFORE</text><rect x="66" y="218" width="742" height="112" rx="12" fill="#151a25" stroke="#483841"/>
+<rect x="82" y="241" width="168" height="66" rx="10" fill="#202a3a" stroke="#405067"/><text x="166" y="281" class="node" text-anchor="middle">Send prompt</text>
+<path d="M253 274H305M569 274H621" stroke="#a27c87" stroke-width="2.5" stroke-dasharray="4 5"/>
+<rect x="308" y="232" width="258" height="84" rx="11" fill="#592b3a" stroke="#bd6876" stroke-width="1.5"/><text x="437" y="264" text-anchor="middle" style="font-size:27px;font-weight:750;fill:#ffd5d1">YOU</text><text x="437" y="292" class="small" text-anchor="middle" style="fill:#ffdcda">Wait · Type · Repeat</text>
+<rect x="624" y="241" width="168" height="66" rx="10" fill="#202a3a" stroke="#405067"/><text x="708" y="281" class="node" text-anchor="middle">Send again</text>
+<text x="66" y="365" class="label">AFTER</text><rect x="66" y="379" width="742" height="148" rx="12" fill="#102320" stroke="#386b5a"/>
+<rect x="82" y="394" width="207" height="81" rx="10" fill="#192536" stroke="#405067"/>
+<svg x="96" y="411" width="36" height="36" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#123BDB"/><path d="M31 29h66a11 11 0 0 1 11 11v43a11 11 0 0 1-11 11H58L38 109V94h-7a11 11 0 0 1-11-11V40a11 11 0 0 1 11-11z" fill="none" stroke="white" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M49 43v36l29-18z" fill="white"/><path d="M85 48v26" fill="none" stroke="#84F5CC" stroke-width="7" stroke-linecap="round"/></svg>
+<text x="143" y="426" class="node" style="font-size:21px">Queue once</text><text x="143" y="451" class="muted">Your next prompts</text>
+<path d="M298 435H328" fill="none" stroke="#65e4c4" stroke-width="2.8" marker-end="url(#arrow)"/>
+<rect x="339" y="394" width="453" height="81" rx="10" fill="#17342f" stroke="#488172"/>
+<rect x="355" y="409" width="123" height="49" rx="7" fill="#235345" stroke="#4c7a6b"/><text x="416.5" y="439" text-anchor="middle" style="font-size:20px;font-weight:650">Research</text><path d="M481 434h17" stroke="#65e4c4" stroke-width="2" marker-end="url(#arrow)"/><rect x="504" y="409" width="123" height="49" rx="7" fill="#203b36" stroke="#4c7a6b"/><text x="565.5" y="439" text-anchor="middle" style="font-size:20px;font-weight:650">Analyze</text><path d="M630 434h17" stroke="#65e4c4" stroke-width="2" marker-end="url(#arrow)"/><rect x="653" y="409" width="123" height="49" rx="7" fill="#203b36" stroke="#4c7a6b"/><text x="714.5" y="439" text-anchor="middle" style="font-size:20px;font-weight:650">Review</text>
+<rect x="82" y="487" width="710" height="29" rx="7" fill="#214b3e"/><text x="437" y="508" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#baf2dc">↻ Automatic follow-ups · After each reply</text>
+<rect x="852" y="170" width="426" height="126" rx="16" fill="url(#value)" stroke="#397a67"/><text x="876" y="199" class="label">PROMPT QUEUE</text><text x="876" y="254" class="num">100</text><text x="1001" y="246" class="head" style="fill:#b9f4dc">queued prompts</text><text x="876" y="277" class="small">Up to 100 per conversation.</text>
+<rect x="852" y="310" width="426" height="113" rx="16" fill="url(#card)" stroke="#314557"/><text x="876" y="338" class="label">PROMPT REPEAT</text><text x="876" y="390" class="num" style="font-size:48px">50×</text><text x="997" y="383" class="head">repeat a prompt</text><text x="876" y="410" class="small">Up to 50 repeats. No retyping.</text>
+<rect x="852" y="437" width="426" height="113" rx="16" fill="url(#card)" stroke="#314557"/><text x="876" y="465" class="label">YOUR EXISTING CHATGPT</text><text x="876" y="503" class="head">0 extra API keys</text><text x="876" y="532" class="small">Use your own ChatGPT account.</text>
+<text x="660" y="578" class="muted" text-anchor="middle">Free · Open source · Local-first · Chrome</text>
 </svg>
