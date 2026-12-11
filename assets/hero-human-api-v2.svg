@@ -103,7 +103,7 @@
     <rect width="426" height="118" rx="15" fill="url(#panel)" stroke="#314557"/>
     <rect x="0" y="0" width="38" height="38" rx="10" fill="#1d3d37" stroke="#3f7163"/><path d="M11 14a9 9 0 0 1 15-3l2 2m0-5v5h-5M27 24a9 9 0 0 1-15 3l-2-2m0 5v-5h5" fill="none" stroke="#a4ebd8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="54" y="46" class="head">One prompt</text>
-    <text x="54" y="75" class="small">Repeat it up to 50 times.</text>
+    <text x="54" y="75" class="small">Set up to 50 runs for one prompt.</text>
   </g>
 <g transform="translate(852 430)">
     <rect width="426" height="118" rx="15" fill="url(#panel)" stroke="#314557"/>
@@ -111,6 +111,6 @@
     <text x="54" y="46" class="head">Up to 100 queued</text>
     <text x="54" y="75" class="small">Build a larger creative production run.</text>
   </g>
-<text x="42" y="579" class="muted">Queue up to 100 prompts · Repeat 1–50 times per prompt</text>
+<text x="42" y="579" class="muted">Queue up to 100 prompts · Set 1–50 total runs per prompt</text>
 <text x="1278" y="579" class="muted" text-anchor="end">Chrome extension · Open source</text>
 </svg>
