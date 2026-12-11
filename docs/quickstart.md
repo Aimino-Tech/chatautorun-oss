@@ -2,7 +2,7 @@
 
 ## Install
 
-Requires Chrome 120+ and your own ChatGPT access. The current download is a release candidate.
+Requires Chrome 120+, an active browser and computer, and your own ChatGPT access. The current download is a release candidate.
 
 1. Download the [ZIP](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.6-rc.1/ChatAutoRun-OSS-Open-Source-ChatGPT-Web-Automation.zip) and [checksum](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.6-rc.1/oss-SHA256SUMS.txt).
 2. Verify the SHA-256 checksum, extract the ZIP, and open `chrome://extensions`.
