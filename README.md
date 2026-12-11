@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Queue and repeat prompts in ChatGPT Web.</strong><br>
-  Write, research and refine without manually sending every follow-up.
+  Write, research and refine without manual follow-ups.
 </p>
 
 <p align="center">
@@ -12,26 +12,26 @@
 </p>
 
 <p align="center">
-  <img src="assets/hero-human-api.svg" alt="Stop babysitting ChatGPT: replace the manual human messaging loop with automatic follow-ups and repeated prompts." width="100%">
+  <img src="assets/hero-human-api-v2.svg" alt="Stop babysitting ChatGPT: replace the manual human messaging loop with automatic follow-ups and repeated prompts." width="100%">
 </p>
 
 <h2 align="center">Try it</h2>
 
 <table width="100%">
   <tr>
-    <td width="50%" valign="top"><strong>Writing</strong><br>Draft → critique → rewrite.</td>
-    <td width="50%" valign="top"><strong>Research</strong><br>Research → compare → summarize.</td>
+    <td width="50%" valign="top" align="center"><strong>Writing</strong><br>Draft → critique → rewrite.</td>
+    <td width="50%" valign="top" align="center"><strong>Research</strong><br>Research → compare → summarize.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><strong>Coding</strong><br>Find bugs → propose fixes → review.</td>
-    <td width="50%" valign="top"><strong>Repeat</strong><br>“Find the biggest weakness and fix it.” ×5</td>
+    <td width="50%" valign="top" align="center"><strong>Coding</strong><br>Find bugs → propose fixes → review.</td>
+    <td width="50%" valign="top" align="center"><strong>Repeat</strong><br>“Find the biggest weakness and fix it.” ×5</td>
   </tr>
 </table>
 
 <h2 align="center">Quickstart</h2>
 
 1. [Download the OSS ZIP](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.6-rc.1/ChatAutoRun-OSS-Open-Source-ChatGPT-Web-Automation.zip), [verify checksum](https://github.com/Aimino-Tech/chatautorun-oss/releases/download/v1.9.1.6-rc.1/oss-SHA256SUMS.txt) and extract.
-2. At `chrome://extensions`, enable Developer mode → Load unpacked → select the folder with `manifest.json`.
+2. Open `chrome://extensions` → Developer mode → Load unpacked. Select the folder with `manifest.json`.
 3. In ChatGPT, type your next prompt → **Send later**. Set repeats in the queue.
 
 <p align="center">
