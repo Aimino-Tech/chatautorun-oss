@@ -25,8 +25,8 @@
  <path d="M49 43v36l29-18z" fill="white"/>
  <path d="M85 48v26" fill="none" stroke="#84F5CC" stroke-width="7" stroke-linecap="round"/>
 </svg>
-<text x="182" y="433" class="body" text-anchor="middle" >Queue once</text>
-<path d="M250 424H278" fill="none" stroke="#65e4c4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="190" y="433" class="body" text-anchor="middle" >Queue once</text>
+<path d="M257 424H278" fill="none" stroke="#65e4c4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <rect x="287" y="397" width="153" height="67" rx="9" fill="#235345" stroke="#4c7a6b"/><text x="363.5" y="438" class="body" text-anchor="middle" >Critique</text><path d="M443 430h10" fill="none" stroke="#65e4c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/><rect x="457" y="397" width="153" height="67" rx="9" fill="#1d3933" stroke="#4c7a6b"/><text x="533.5" y="438" class="body" text-anchor="middle" >Rewrite</text><path d="M613 430h10" fill="none" stroke="#65e4c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/><rect x="627" y="397" width="153" height="67" rx="9" fill="#1d3933" stroke="#4c7a6b"/><text x="703.5" y="438" class="body" text-anchor="middle" >Polish</text>
 <rect x="83" y="482" width="709" height="34" rx="7" fill="#214b3e" stroke="#376f5d"/>
 <text x="437" y="505" class="body" text-anchor="middle" style="font-size:18px;fill:#baf2dc">Automatic follow-ups</text>
