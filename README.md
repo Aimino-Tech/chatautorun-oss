@@ -1,8 +1,8 @@
 <h1 align="center">ChatAutoRun OSS</h1>
 
 <p align="center">
-  Queue your next prompts while ChatGPT is still working.<br>
-  <strong>Less prompting. More done.</strong> Free, open source and local-first.
+  Turn drafts into polished work, questions into research, and ideas into better code.<br>
+  <strong>Queue your follow-ups once. Let ChatGPT work through them.</strong>
 </p>
 
 <p align="center">
@@ -12,19 +12,19 @@
 </p>
 
 <p align="center">
-  <img src="assets/oss-workflow.svg" alt="Stop babysitting ChatGPT: queue up to 100 prompts and repeat a prompt up to 50 times, with automatic sending after each reply." width="100%">
+  <img src="assets/oss-workflow.svg" alt="Stop babysitting ChatGPT: queue critique, rewrite and polish prompts once, then let ChatGPT work through them. Writing, research and code reviews, with up to 100 queued prompts and 50 repeats." width="100%">
 </p>
 
 <h2 align="center">Try it</h2>
 
 <table width="100%">
   <tr>
-    <td width="50%" valign="top"><strong>Writing</strong><br>Draft → critique → rewrite → polish.</td>
-    <td width="50%" valign="top"><strong>Research</strong><br>Queue questions → compare findings → summarize.</td>
+    <td width="50%" valign="top"><strong>Writing</strong><br>Turn a rough article into a polished draft.</td>
+    <td width="50%" valign="top"><strong>Research</strong><br>Work through research questions and compile a report.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><strong>Coding</strong><br>Analyze → propose fixes → review.</td>
-    <td width="50%" valign="top"><strong>Iterative tasks</strong><br>Repeat a refinement prompt until your planned iterations finish.</td>
+    <td width="50%" valign="top"><strong>Coding</strong><br>Review a code snippet and refine the proposed fix.</td>
+    <td width="50%" valign="top"><strong>Iterative improvement</strong><br>Repeat a critique-and-refine prompt over several rounds.</td>
   </tr>
 </table>
 
