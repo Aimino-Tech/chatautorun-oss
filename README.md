@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/hero-human-api-v2.svg" alt="Stop babysitting ChatGPT: automate follow-ups, repeated prompts and batch image-generation workflows." width="100%">
+  <img src="assets/hero-human-api-v2.svg" alt="Stop babysitting ChatGPT: replace the manual human messaging loop with automatic follow-ups and repeated prompts." width="100%">
 </p>
 
 <h2 align="center">Try it</h2>
