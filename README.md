@@ -1,8 +1,8 @@
 <h1 align="center">ChatAutoRun OSS</h1>
 
 <p align="center">
-  <strong>Write, research and refine without babysitting every reply.</strong><br>
-  Free Chrome extension to queue and repeat prompts in ChatGPT Web.
+  <strong>Queue and repeat prompts in ChatGPT Web.</strong><br>
+  Write, research and refine without manually sending every follow-up.
 </p>
 
 <p align="center">
@@ -12,20 +12,18 @@
 </p>
 
 <p align="center">
-  <img src="assets/oss-workflow.svg" alt="Stop babysitting ChatGPT: queue critique, rewrite and polish prompts once, then let ChatGPT work through them. Writing, research and code reviews, with up to 100 queued prompts and 50 repeats." width="100%">
+  <img src="assets/oss-workflow.svg" alt="Stop babysitting ChatGPT: replace the manual human messaging loop with automatic follow-ups and repeated prompts." width="100%">
 </p>
 
 <h2 align="center">Try it</h2>
 
-<p align="center">Queue each step, or repeat a prompt.</p>
-
 <table width="100%">
   <tr>
-    <td width="50%" valign="top"><strong>Writing</strong><br>Draft a launch post → challenge its hook → rewrite.</td>
-    <td width="50%" valign="top"><strong>Research</strong><br>Research five competitors → compare pricing → summarize.</td>
+    <td width="50%" valign="top"><strong>Writing</strong><br>Draft → critique → rewrite.</td>
+    <td width="50%" valign="top"><strong>Research</strong><br>Research → compare → summarize.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><strong>Coding</strong><br>Find the bug → propose a patch → check edge cases.</td>
+    <td width="50%" valign="top"><strong>Coding</strong><br>Find bugs → propose fixes → review.</td>
     <td width="50%" valign="top"><strong>Repeat</strong><br>“Find the biggest weakness and fix it.” ×5</td>
   </tr>
 </table>
