@@ -1,8 +1,8 @@
 <h1 align="center">ChatAutoRun OSS</h1>
 
 <p align="center">
-  <strong>Queue and repeat prompts in ChatGPT Web.</strong><br>
-  Batch image generation, research and more — without manual follow-ups.
+  <strong>Batch image generation in ChatGPT Web.</strong><br>
+  Queue different prompts or repeat one prompt — without manual follow-ups.
 </p>
 
 <p align="center">
